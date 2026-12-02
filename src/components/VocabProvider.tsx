@@ -125,6 +125,66 @@ export function VocabProvider({
   const [itemCount, setItemCount] = useState(0);
   const [dueCount, setDueCount] = useState(0);
 
+  // Stale-while-revalidate cache so a suspended PWA that reloads on resume
+  // paints the last workspace instantly instead of a full-screen spinner.
+  const CACHE_KEY = 'palabras:workspace:v1';
+  const readCache = useCallback(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const raw = window.sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as {
+        userId: string | null;
+        userEmail: string | null;
+        shows: Show[];
+        episodes: Episode[];
+        items: VocabItem[];
+        reviewStates: ReviewState[];
+        settings: UserSettings | null;
+        itemCount: number;
+        dueCount: number;
+        ts: number;
+      };
+      // Stale after a day.
+      if (!parsed.ts || Date.now() - parsed.ts > 24 * 60 * 60 * 1000) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }, []);
+  const writeCache = useCallback(
+    (snapshot: {
+      userId: string | null;
+      userEmail: string | null;
+      shows: Show[];
+      episodes: Episode[];
+      items: VocabItem[];
+      reviewStates: ReviewState[];
+      settings: UserSettings | null;
+      itemCount: number;
+      dueCount: number;
+    }) => {
+      if (typeof window === 'undefined') return;
+      try {
+        window.sessionStorage.setItem(
+          CACHE_KEY,
+          JSON.stringify({ ...snapshot, ts: Date.now() }),
+        );
+      } catch {
+        // Quota or disabled storage: silently skip.
+      }
+    },
+    [],
+  );
+  const clearCache = useCallback(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.removeItem(CACHE_KEY);
+    } catch {
+      // Ignore.
+    }
+  }, []);
+
   const pathname = usePathname();
   // Capture renders a recent slice plus two counts; every other route filters,
   // groups or exports the whole workspace.
@@ -157,6 +217,7 @@ export function VocabProvider({
         setItemCount(0);
         setDueCount(0);
         settledScopeRef.current = nextScope;
+        clearCache();
         return;
       }
 
@@ -172,8 +233,19 @@ export function VocabProvider({
       setItemCount(snapshot.itemCount);
       setDueCount(snapshot.dueCount);
       settledScopeRef.current = nextScope;
+      writeCache({
+        userId: user.id,
+        userEmail: user.email ?? null,
+        shows: snapshot.shows,
+        episodes: snapshot.episodes,
+        items: snapshot.items,
+        reviewStates: snapshot.reviewStates,
+        settings: snapshot.settings,
+        itemCount: snapshot.itemCount,
+        dueCount: snapshot.dueCount,
+      });
     },
-    [getSupabase],
+    [clearCache, getSupabase, writeCache],
   );
 
   const loadWorkspace = useCallback(async () => {
@@ -194,6 +266,22 @@ export function VocabProvider({
     let active = true;
 
     void (async () => {
+      // Paint any cached workspace first so a resumed/reloaded PWA never
+      // flashes the full-screen spinner; the fresh fetch updates it quietly.
+      const cached = readCache();
+      if (cached && active) {
+        setUserId(cached.userId);
+        setUserEmail(cached.userEmail);
+        setShows(cached.shows);
+        setEpisodes(cached.episodes);
+        setItems(cached.items);
+        setReviewStates(cached.reviewStates);
+        setSettings(cached.settings);
+        setItemCount(cached.itemCount);
+        setDueCount(cached.dueCount);
+        hasLoadedRef.current = true;
+        setLoading(false);
+      }
       try {
         await fetchAndSetWorkspace(scopeRef.current);
         hasLoadedRef.current = true;
@@ -561,14 +649,16 @@ export function VocabProvider({
   const resetAllData = useCallback(async () => {
     if (!userId) throw new Error('Not signed in.');
     await resetUserWorkspace(getSupabase(), userId);
+    clearCache();
     await loadWorkspace();
-  }, [getSupabase, loadWorkspace, userId]);
+  }, [clearCache, getSupabase, loadWorkspace, userId]);
 
   const signOut = useCallback(async () => {
     await getSupabase().auth.signOut();
     setUserId(null);
     setUserEmail(null);
-  }, [getSupabase]);
+    clearCache();
+  }, [clearCache, getSupabase]);
 
   // Memoized so consumers only re-render when workspace state actually changes,
   // not on every provider render.
