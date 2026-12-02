@@ -13,7 +13,9 @@ export function PWARegister() {
     if (!('serviceWorker' in navigator)) return;
 
     const register = () => {
-      void navigator.serviceWorker.register('/sw.js').catch(() => {});
+      void navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .catch(() => {});
     };
 
     if (document.readyState === 'complete') {
