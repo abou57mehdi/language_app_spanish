@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local OpenRouter model catalog dump (not used by the app)
 /models.json
+
+.vercel
+.env*.local
