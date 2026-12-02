@@ -1,0 +1,13 @@
+'use client';
+
+import React, { useMemo, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { Edit3, FolderPlus, Loader2, Play, Plus, Search, Trash2, X } from 'lucide-react';
+import { AppShell } from '@/components/AppShell';
+import { useVocab } from '@/components/VocabProvider';
+import { isDue } from '@/lib/sm2';
+import { getLearnedStatus } from '@/lib/text';
+import type { ItemKind, LearnedStatus, VocabItem } from '@/types/vocab';
+
+type StatusFilter = 'all' | 'due' | LearnedStatus;

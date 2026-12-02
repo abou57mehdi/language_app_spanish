@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": false,
+    "outDir": ".tmp-test",
+    "rootDir": "src",
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    }
+  },
+  "include": [
+    "src/types/vocab.ts",
+    "src/lib/text.ts",
+    "src/lib/sm2.ts",
+    "src/lib/export.ts",
+    "src/lib/grouping.ts",
+    "src/lib/__tests__/core.test.ts",
+    "src/lib/__tests__/library.test.ts"
+  ]
+}
