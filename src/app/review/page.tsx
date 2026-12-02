@@ -9,12 +9,14 @@ import {
   Eye,
   Play,
   RotateCcw,
+  Volume2,
   XCircle,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useVocab } from '@/components/VocabProvider';
 import { applySm2, isDue, sortReviewQueue } from '@/lib/sm2';
 import { buildBlankPrompt, isAnswerCorrect } from '@/lib/text';
+import { speakSpanish } from '@/lib/speech';
 import type { ReviewRating, VocabItem } from '@/types/vocab';
 
 type ReviewScope = 'due' | 'episode' | 'show' | 'quiz';
@@ -24,6 +26,21 @@ interface SessionCard {
   item: VocabItem;
   mode: 'flashcard' | 'cloze';
   blankPrompt?: string;
+}
+
+/** Speaks the Spanish side with the device voice; a no-op where unsupported. */
+function SpeakButton({ text }: { text: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => speakSpanish(text)}
+      aria-label="Speak in Spanish"
+      title="Speak"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+    >
+      <Volume2 className="h-4 w-4" />
+    </button>
+  );
 }
 
 export default function ReviewPage() {
@@ -334,10 +351,13 @@ function ReviewContent() {
             </div>
 
             <div className="py-6 text-center space-y-2">
-              <div className="text-2xl font-bold tracking-tight">
-                {reverseDirection
-                  ? item.translation || '(Untranslated)'
-                  : item.text}
+              <div className="flex items-center justify-center gap-2">
+                <div className="text-2xl font-bold tracking-tight">
+                  {reverseDirection
+                    ? item.translation || '(Untranslated)'
+                    : item.text}
+                </div>
+                {!reverseDirection && <SpeakButton text={item.text} />}
               </div>
               {!reverseDirection &&
                 item.lemma &&
@@ -359,8 +379,11 @@ function ReviewContent() {
             ) : (
               <div className="space-y-4 border-t border-[var(--border)] pt-4">
                 <div className="text-center space-y-1.5">
-                  <div className="text-lg font-semibold text-[var(--accent)]">
-                    {reverseDirection ? item.text : item.translation || '—'}
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="text-lg font-semibold text-[var(--accent)]">
+                      {reverseDirection ? item.text : item.translation || '—'}
+                    </div>
+                    <SpeakButton text={item.text} />
                   </div>
                   {item.note && (
                     <p className="text-xs text-[var(--muted)]">{item.note}</p>
@@ -469,6 +492,9 @@ function ReviewContent() {
                     {clozeFeedback.correct
                       ? `Correct! "${item.text}"`
                       : `Answer: "${item.text}"${item.lemma && item.lemma !== item.text ? ` (lemma: ${item.lemma})` : ''}`}
+                  </span>
+                  <span className="ml-auto shrink-0">
+                    <SpeakButton text={item.context_sentence || item.text} />
                   </span>
                 </div>
 
