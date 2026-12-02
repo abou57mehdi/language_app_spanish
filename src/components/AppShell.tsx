@@ -117,7 +117,6 @@ export function AppShell({
         {loading ? (
           <div className="py-16 flex flex-col items-center justify-center gap-3" style={{ color: 'var(--muted)' }}>
             <div className="h-5 w-5 animate-pulse" style={{ background: 'var(--accent)' }} />
-            <span className="text-sm">Loading your vocabulary…</span>
           </div>
         ) : (
           children

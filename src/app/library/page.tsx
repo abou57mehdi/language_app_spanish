@@ -117,9 +117,11 @@ export default function LibraryPage() {
   return (
     <AppShell wide>
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-lg font-bold">Library ({filteredItems.length})</h1>
-        <button type="button" onClick={() => setManageOpen((v) => !v)} className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer">
-          <FolderPlus className="h-3.5 w-3.5" /> Manage shows
+        <h1 className="text-lg font-bold">
+          Library <span className="ml-1 text-sm font-normal text-[var(--muted)]">{filteredItems.length}</span>
+        </h1>
+        <button type="button" onClick={() => setManageOpen((v) => !v)} aria-label="Manage shows" title="Manage shows" className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] cursor-pointer">
+          <FolderPlus className="h-3.5 w-3.5" />
         </button>
       </div>
 
@@ -132,7 +134,7 @@ export default function LibraryPage() {
             <button type="button" onClick={() => setManageOpen(false)} className="text-xs text-[var(--muted)] hover:text-[var(--text)]">Done</button>
           </div>
           <form onSubmit={async (e) => { e.preventDefault(); if (!newShowName.trim()) return; await createShow(newShowName); setNewShowName(''); }} className="flex gap-2">
-            <input type="text" value={newShowName} onChange={(e) => setNewShowName(e.target.value)} placeholder="New show name" className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm" />
+            <input type="text" value={newShowName} onChange={(e) => setNewShowName(e.target.value)} placeholder="New show" className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm" />
             <button type="submit" className="rounded-xl bg-[var(--accent)] text-white px-3 py-2 text-xs font-semibold flex items-center gap-1 cursor-pointer"><Plus className="h-3.5 w-3.5" /> Add show</button>
           </form>
           {shows.length > 0 && (
@@ -140,7 +142,7 @@ export default function LibraryPage() {
               <select value={newEpShowId || shows[0]?.id || ''} onChange={(e) => setNewEpShowId(e.target.value)} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm">
                 {shows.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
               </select>
-              <input type="text" value={newEpLabel} onChange={(e) => setNewEpLabel(e.target.value)} placeholder="Episode label (e.g. S1E4)" className="flex-1 min-w-32 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm" />
+              <input type="text" value={newEpLabel} onChange={(e) => setNewEpLabel(e.target.value)} placeholder="Episode" className="flex-1 min-w-32 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm" />
               <button type="submit" className="rounded-xl bg-[var(--surface-subtle)] px-3 py-2 text-xs font-semibold hover:bg-[var(--border)] flex items-center gap-1 cursor-pointer"><Plus className="h-3.5 w-3.5" /> Add episode</button>
             </form>
           )}
@@ -177,23 +179,23 @@ export default function LibraryPage() {
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2.5">
         <div className="relative">
           <Search className="h-4 w-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search Spanish, English, lemma, tags…" className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
         </div>
         <div className="grid grid-cols-3 gap-2">
           <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value as 'all' | ItemKind)} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
-            <option value="all">All types</option>
+            <option value="all">Type</option>
             <option value="word">Words</option>
             <option value="phrase">Phrases</option>
             <option value="sentence">Sentences</option>
           </select>
           <select value={showFilter} onChange={(e) => setShowFilter(e.target.value)} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
-            <option value="all">All shows</option>
+            <option value="all">Show</option>
             {shows.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
-            <option value="uncategorized">Uncategorized</option>
+            <option value="uncategorized">No show</option>
           </select>
           <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
-            <option value="all">All status</option>
-            <option value="due">Due now</option>
+            <option value="all">Status</option>
+            <option value="due">Due</option>
             <option value="new">New</option>
             <option value="learning">Learning</option>
             <option value="learned">Learned</option>
@@ -217,7 +219,7 @@ export default function LibraryPage() {
                   className="h-6 w-6 shrink-0 object-contain dark:invert"
                 />
                 <h2 className="min-w-0 font-bold text-lg text-[var(--text)] truncate">{show.name}</h2>
-                <span className="ml-auto shrink-0 text-xs text-[var(--muted)]">{totalShowCount} items</span>
+                <span className="ml-auto shrink-0 text-xs text-[var(--muted)]">{totalShowCount}</span>
               </div>
 
               <div className="divide-y divide-[var(--border)]">
@@ -226,9 +228,9 @@ export default function LibraryPage() {
                   return (
                     <div key={episode.id} className="p-3.5 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-[var(--muted)]">{episode.label} — {epItems.length} items</span>
+                        <span className="text-xs font-semibold text-[var(--muted)]">{episode.label} · {epItems.length}</span>
                         <Link href={`/review?scope=quiz&episodeId=${episode.id}`} className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent)] hover:underline">
-                          <Play className="h-3 w-3" /> Quiz episode
+                          <Play className="h-3 w-3" /> Quiz
                         </Link>
                       </div>
                       <ItemList items={epItems} reviewStateMap={reviewStateMap} onSelect={setEditingItem} />
@@ -241,7 +243,7 @@ export default function LibraryPage() {
                     <ItemList items={noEpisodeItems} reviewStateMap={reviewStateMap} onSelect={setEditingItem} />
                   </div>
                 )}
-                {totalShowCount === 0 && (<p className="px-4 py-3 text-xs text-[var(--muted)]">No items in this show yet.</p>)}
+                {totalShowCount === 0 && (<p className="px-4 py-3 text-xs text-[var(--muted)]">Empty</p>)}
               </div>
             </section>
           );
@@ -259,7 +261,7 @@ export default function LibraryPage() {
         )}
 
         {filteredItems.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">No matching items found.</div>
+          <div className="col-span-full rounded-2xl border border-dashed border-[var(--border)] p-8 text-center text-sm text-[var(--muted)]">No matches.</div>
         )}
       </div>
 
@@ -374,7 +376,7 @@ const ItemList = React.memo(function ItemList({ items, reviewStateMap, onSelect 
                   <span className="font-semibold text-sm truncate">{item.text}</span>
                   {item.seen_count > 1 && (<span className="text-[10px] font-semibold text-[var(--muted)]">×{item.seen_count}</span>)}
                 </div>
-                <p className="text-xs text-[var(--muted)] truncate">{item.translation || 'Untranslated'}</p>
+                <p className="text-xs text-[var(--muted)] truncate">{item.translation || '—'}</p>
               </div>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${status === 'learned' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : status === 'learning' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-[var(--surface-subtle)] text-[var(--muted)]'}`}>{status}</span>
             </button>
@@ -388,7 +390,7 @@ const ItemList = React.memo(function ItemList({ items, reviewStateMap, onSelect 
             onClick={() => setExpanded(true)}
             className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-xs font-semibold text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
           >
-            Show {hiddenCount} more
+            {hiddenCount} more
           </button>
         </li>
       )}
