@@ -128,7 +128,7 @@ export default function LibraryPage() {
       {actionError && (<p className="rounded-xl bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-600 dark:text-red-400">{actionError}</p>)}
 
       {manageOpen && (
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-4">
+        <section className="card-3d p-4 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold">Shows & Episodes</h2>
             <button type="button" onClick={() => setManageOpen(false)} className="text-xs text-[var(--muted)] hover:text-[var(--text)]">Done</button>
@@ -176,7 +176,7 @@ export default function LibraryPage() {
         </section>
       )}
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-3.5 space-y-2.5">
+      <section className="card-3d p-3.5 space-y-2.5">
         <div className="relative">
           <Search className="h-4 w-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search" className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent)]" />
@@ -208,7 +208,7 @@ export default function LibraryPage() {
         {groupedByShow.map(({ show, episodeGroups, noEpisodeItems, totalShowCount }) => {
           if (totalShowCount === 0 && deferredQuery) return null;
           return (
-            <section key={show.id} className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden shadow-sm">
+            <section key={show.id} className="card-3d overflow-hidden shadow-sm">
               {/* Show Card Header */}
               <div className="flex items-center gap-2.5 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-3">
                 <Image
@@ -250,7 +250,7 @@ export default function LibraryPage() {
         })}
 
         {uncategorizedItems.length > 0 && (
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+          <section className="card-3d overflow-hidden">
             <div className="px-4 py-3 bg-[var(--surface-subtle)]">
               <h2 className="font-bold text-sm">Uncategorized <span className="font-normal text-[var(--muted)]">({uncategorizedItems.length})</span></h2>
             </div>
@@ -267,7 +267,7 @@ export default function LibraryPage() {
 
       {renameTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <form onSubmit={async (e) => { e.preventDefault(); if (!renameTarget.value.trim()) return; if (renameTarget.kind === 'show') { await renameShow(renameTarget.id, renameTarget.value); } else { await renameEpisode(renameTarget.id, renameTarget.value); } setRenameTarget(null); }} className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+          <form onSubmit={async (e) => { e.preventDefault(); if (!renameTarget.value.trim()) return; if (renameTarget.kind === 'show') { await renameShow(renameTarget.id, renameTarget.value); } else { await renameEpisode(renameTarget.id, renameTarget.value); } setRenameTarget(null); }} className="w-full max-w-sm card-3d p-5 space-y-3">
             <h3 className="text-sm font-bold">Rename {renameTarget.kind === 'show' ? 'show' : 'episode'}</h3>
             <input type="text" autoFocus value={renameTarget.value} onChange={(e) => setRenameTarget({ ...renameTarget, value: e.target.value })} className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm" />
             <div className="flex justify-end gap-2">
@@ -280,7 +280,7 @@ export default function LibraryPage() {
 
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
+          <div className="w-full max-w-sm card-3d p-5 space-y-3">
             <h3 className="text-sm font-bold">Delete &quot;{deleteTarget.name}&quot;?</h3>
             <p className="text-xs text-[var(--muted)]">Choose whether to keep its vocabulary items (moving them to Uncategorized) or delete them permanently.</p>
             <div className="flex flex-col gap-2 pt-1">
@@ -294,7 +294,7 @@ export default function LibraryPage() {
 
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form onSubmit={handleSaveEdit} className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3 max-h-[88dvh] overflow-y-auto">
+          <form onSubmit={handleSaveEdit} className="w-full sm:max-w-md rounded-t-2xl sm:card-3d p-5 space-y-3 max-h-[88dvh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Edit item</h3>
               <button type="button" onClick={() => setEditingItem(null)} className="p-1 text-[var(--muted)]"><X className="h-4 w-4" /></button>

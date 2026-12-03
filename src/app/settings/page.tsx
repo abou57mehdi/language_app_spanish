@@ -139,7 +139,7 @@ export default function SettingsPage() {
       )}
 
       {/* Account */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 flex items-center justify-between gap-3">
+      <section className="card-3d p-4 flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs text-[var(--muted)]">Signed in as</div>
           <div className="text-sm font-semibold truncate">
@@ -156,7 +156,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Review preferences */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-4">
+      <section className="card-3d p-4 space-y-4">
         <h2 className="text-sm font-bold">Review preferences</h2>
 
         <div className="flex items-center justify-between gap-3">
@@ -201,7 +201,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Data backup & export */}
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-3">
+      <section className="card-3d p-4 space-y-3">
         <h2 className="text-sm font-bold">Export &amp; import</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">

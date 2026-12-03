@@ -5,11 +5,15 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
   ArrowLeftRight,
+  Check,
   CheckCircle2,
   Eye,
   Play,
   RotateCcw,
+  Star,
   Volume2,
+  Waves,
+  X,
   XCircle,
 } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
@@ -257,7 +261,7 @@ function ReviewContent() {
       stats.reviewed > 0 ? Math.round((stats.correct / stats.reviewed) * 100) : 0;
     return (
       <AppShell hideSessionBar>
-        <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 text-center space-y-4">
+        <section className="card-3d p-6 text-center space-y-4">
           <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto" />
           <h1 className="text-xl font-bold">Session complete</h1>
           {stats.reviewed === 0 ? (
@@ -289,13 +293,13 @@ function ReviewContent() {
             <button
               type="button"
               onClick={() => setQueue(null)}
-              className="rounded-xl border border-[var(--border)] px-4 py-2 text-sm font-semibold hover:border-[var(--accent)] cursor-pointer"
+              className="btn-secondary"
             >
               Change scope
             </button>
             <Link
               href="/"
-              className="rounded-xl bg-[var(--accent)] text-white px-4 py-2 text-sm font-semibold hover:bg-[var(--accent-hover)]"
+              className="btn-primary"
             >
               Back to Capture
             </Link>
@@ -308,6 +312,7 @@ function ReviewContent() {
   // 2. Active card view
   if (currentCard) {
     const item = currentCard.item;
+    const sessionTotal = stats.reviewed + (queue?.length ?? 0);
     const state = reviewStateMap.get(item.id) ?? {
       item_id: item.id,
       user_id: item.user_id,
@@ -339,48 +344,94 @@ function ReviewContent() {
           </button>
         </div>
 
+        <div
+          className="progress-3d"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={sessionTotal}
+          aria-valuenow={stats.reviewed}
+        >
+          <div
+            className="progress-3d-fill"
+            style={{
+              width: `${sessionTotal > 0 ? Math.min(100, Math.round((stats.reviewed / sessionTotal) * 100)) : 0}%`,
+            }}
+          />
+        </div>
+
         {currentCard.mode === 'flashcard' ? (
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-5 shadow-xs">
-            <div className="flex items-center justify-between">
-              <span className="rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-medium uppercase text-[var(--muted)]">
-                {reverseDirection ? 'EN → ES' : 'ES → EN'} · {item.type}
-              </span>
-              {item.pos && (
-                <span className="text-xs text-[var(--muted)]">{item.pos}</span>
-              )}
-            </div>
-
-            <div className="py-6 text-center space-y-2">
-              <div className="flex items-center justify-center gap-2">
-                <div className="text-2xl font-bold tracking-tight">
-                  {reverseDirection
-                    ? item.translation || '(Untranslated)'
-                    : item.text}
-                </div>
-                {!reverseDirection && <SpeakButton text={item.text} />}
-              </div>
-              {!reverseDirection &&
-                item.lemma &&
-                item.lemma.toLowerCase() !== item.text.toLowerCase() && (
-                  <div className="text-xs text-[var(--muted)]">
-                    lemma: {item.lemma}
-                  </div>
-                )}
-            </div>
-
-            {!flipped ? (
-              <button
-                type="button"
-                onClick={() => setFlipped(true)}
-                className="w-full rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold py-3 text-sm cursor-pointer"
+          <div className="perspective-[1200px]">
+            <div
+              className={`grid transform-3d transition-transform duration-500 motion-reduce:transition-none ${
+                flipped ? 'rotate-y-180' : ''
+              }`}
+            >
+              {/* Front face */}
+              <section
+                aria-hidden={flipped}
+                inert={flipped}
+                className="card-3d flashcard-face col-start-1 row-start-1 flex flex-col p-6 space-y-5 backface-hidden"
               >
-                Show answer
-              </button>
-            ) : (
-              <div className="space-y-4 border-t border-[var(--border)] pt-4">
-                <div className="text-center space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="rounded-[10px] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-extrabold uppercase text-[var(--muted)]">
+                    {reverseDirection ? 'EN → ES' : 'ES → EN'} · {item.type}
+                  </span>
+                  {item.pos && (
+                    <span className="text-xs text-[var(--muted)]">{item.pos}</span>
+                  )}
+                </div>
+
+                <div className="flex-1 flex flex-col justify-center py-6 text-center space-y-2">
                   <div className="flex items-center justify-center gap-2">
-                    <div className="text-lg font-semibold text-[var(--accent)]">
+                    <div
+                      className="text-[32px] leading-tight font-black tracking-tight"
+                      lang={reverseDirection ? 'en' : 'es'}
+                    >
+                      {reverseDirection
+                        ? item.translation || '(Untranslated)'
+                        : item.text}
+                    </div>
+                    {!reverseDirection && <SpeakButton text={item.text} />}
+                  </div>
+                  {!reverseDirection &&
+                    item.lemma &&
+                    item.lemma.toLowerCase() !== item.text.toLowerCase() && (
+                      <div className="text-xs text-[var(--muted)]">
+                        lemma: {item.lemma}
+                      </div>
+                    )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFlipped(true)}
+                  className="btn-primary w-full"
+                >
+                  Show answer
+                </button>
+              </section>
+
+              {/* Back face */}
+              <section
+                aria-hidden={!flipped}
+                inert={!flipped}
+                className="card-3d flashcard-face col-start-1 row-start-1 flex flex-col p-6 space-y-4 backface-hidden rotate-y-180"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="rounded-[10px] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] font-extrabold uppercase text-[var(--muted)]">
+                    {reverseDirection ? 'EN → ES' : 'ES → EN'} · {item.type}
+                  </span>
+                  {item.pos && (
+                    <span className="text-xs text-[var(--muted)]">{item.pos}</span>
+                  )}
+                </div>
+
+                <div className="flex-1 flex flex-col justify-center text-center space-y-1.5">
+                  <div className="flex items-center justify-center gap-2">
+                    <div
+                      className="text-xl font-black text-[var(--accent-text)]"
+                      lang={reverseDirection ? 'es' : 'en'}
+                    >
                       {reverseDirection ? item.text : item.translation || '—'}
                     </div>
                     <SpeakButton text={item.text} />
@@ -398,33 +449,34 @@ function ReviewContent() {
                 <div className="grid grid-cols-4 gap-2">
                   {(
                     [
-                      ['again', 'Again', 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/25'],
-                      ['hard', 'Hard', 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25'],
-                      ['good', 'Good', 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25'],
-                      ['easy', 'Easy', 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25'],
+                      ['again', 'Again', X, 'rate-again'],
+                      ['hard', 'Hard', Waves, 'rate-hard'],
+                      ['good', 'Good', Check, 'rate-good'],
+                      ['easy', 'Easy', Star, 'rate-easy'],
                     ] as const
-                  ).map(([rating, label, tone]) => (
+                  ).map(([rating, label, Icon, tone]) => (
                     <button
                       key={rating}
                       type="button"
                       disabled={busy}
                       onClick={() => void handleRate(rating)}
-                      className={`rounded-xl border py-2.5 text-center transition-opacity hover:opacity-85 cursor-pointer ${tone}`}
+                      className={`rate-key ${tone}`}
                     >
-                      <div className="text-xs font-bold">{label}</div>
-                      <div className="text-[10px] opacity-80">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                      <span>{label}</span>
+                      <span className="rate-interval">
                         {previewInterval(rating)}
-                      </div>
+                      </span>
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-          </section>
+              </section>
+            </div>
+          </div>
         ) : (
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 space-y-4 shadow-xs">
+          <section className="card-3d p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="rounded-md bg-[var(--accent-soft)] text-[var(--accent)] px-2 py-0.5 text-[11px] font-semibold uppercase">
+              <span className="rounded-[10px] bg-[var(--accent-soft)] text-[var(--accent-text)] px-2 py-0.5 text-[11px] font-extrabold uppercase">
                 Fill in the blank
               </span>
               {item.pos && (
@@ -455,7 +507,7 @@ function ReviewContent() {
                   <button
                     type="submit"
                     disabled={!clozeInput.trim()}
-                    className="flex-1 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white font-semibold py-2.5 text-sm cursor-pointer"
+                    className="btn-primary flex-1"
                   >
                     Check
                   </button>
@@ -468,7 +520,7 @@ function ReviewContent() {
                         revealed: true,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3.5 py-2.5 text-xs font-semibold text-[var(--muted)] hover:text-[var(--text)] cursor-pointer"
+                    className="btn-secondary !px-3.5 !text-xs"
                   >
                     <Eye className="h-3.5 w-3.5" /> Show answer
                   </button>
@@ -504,7 +556,7 @@ function ReviewContent() {
                   onClick={() =>
                     void handleRate(clozeFeedback.correct ? 'good' : 'again')
                   }
-                  className="w-full rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-semibold py-2.5 text-sm cursor-pointer"
+                  className="btn-primary w-full"
                 >
                   Continue ({clozeFeedback.correct ? 'Good' : 'Again'})
                 </button>
@@ -519,9 +571,9 @@ function ReviewContent() {
   // 3. Setup / Scope picker
   return (
     <AppShell hideSessionBar>
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 space-y-4">
+      <section className="card-3d p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-lg font-bold">Review</h1>
+          <h1 className="text-lg font-black">Review</h1>
           <button
             type="button"
             onClick={() =>
@@ -529,7 +581,7 @@ function ReviewContent() {
                 review_direction: reverseDirection ? 'es_en' : 'en_es',
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-1.5 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[var(--border)] px-3 py-1.5 text-xs font-extrabold hover:border-[var(--border-strong)] cursor-pointer"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />
             {reverseDirection ? 'EN → ES' : 'ES → EN'}
@@ -553,10 +605,10 @@ function ReviewContent() {
                 key={value}
                 type="button"
                 onClick={() => setScope(value)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`rounded-xl border-2 px-3 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
                   scope === value
-                    ? 'bg-[var(--accent)] text-white border-[var(--accent)]'
-                    : 'bg-[var(--bg)] border-[var(--border)] hover:border-[var(--accent)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]'
+                    : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {label}
@@ -626,10 +678,10 @@ function ReviewContent() {
                 key={value}
                 type="button"
                 onClick={() => setMode(value)}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+                className={`rounded-xl border-2 px-3 py-2 text-xs font-extrabold transition-colors cursor-pointer ${
                   mode === value
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent)]'
-                    : 'bg-[var(--bg)] border-[var(--border)] hover:border-[var(--accent)]'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]'
+                    : 'bg-[var(--surface)] border-[var(--border)] hover:border-[var(--border-strong)]'
                 }`}
               >
                 {label}
@@ -642,7 +694,7 @@ function ReviewContent() {
           type="button"
           onClick={buildSession}
           disabled={candidateItems.length === 0}
-          className="w-full flex items-center justify-center gap-2 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-50 text-white font-semibold py-3 text-sm cursor-pointer"
+          className="btn-primary w-full"
         >
           {candidateItems.length > 0 ? (
             <>

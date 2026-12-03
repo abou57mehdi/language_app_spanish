@@ -121,7 +121,7 @@ export function SessionBar() {
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <div className="w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 max-h-[85dvh] overflow-y-auto shadow-xl">
+          <div className="w-full sm:max-w-md rounded-t-2xl sm:card-3d p-5 max-h-[85dvh] overflow-y-auto shadow-xl">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-base font-bold">Current watching session</h2>
               <button

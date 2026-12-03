@@ -7,11 +7,11 @@ import { usePathname } from 'next/navigation';
 import {
   Brain,
   Library,
-  Loader2,
   PlusCircle,
   Settings,
 } from 'lucide-react';
 import { SessionBar } from '@/components/SessionBar';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { useVocab } from '@/components/VocabProvider';
 
 const NAV_ITEMS = [
@@ -59,34 +59,37 @@ export function AppShell({
             </span>
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-0.5">
-            {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-              const active = pathname === href;
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className="relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium"
-                  style={{
-                    color: active ? 'var(--accent)' : 'var(--muted)',
-                    background: active ? 'var(--accent-soft)' : 'transparent',
-                  }}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{label}</span>
-                  {href === '/review' && dueCount > 0 && (
-                    <span
-                      className="ml-0.5 rounded-full px-1.5 py-px text-[10px] font-bold leading-none"
-                      style={{ background: 'var(--accent)', color: '#fff' }}
-                    >
-                      {dueCount}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </nav>
+          <div className="flex items-center gap-2">
+            {/* Desktop nav */}
+            <nav className="hidden md:flex items-center gap-0.5">
+              {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
+                const active = pathname === href;
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-extrabold"
+                    style={{
+                      color: active ? 'var(--accent-text)' : 'var(--muted)',
+                      background: active ? 'var(--accent-soft)' : 'transparent',
+                    }}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{label}</span>
+                    {href === '/review' && dueCount > 0 && (
+                      <span
+                        className="ml-0.5 rounded-full px-1.5 py-px text-[10px] font-bold leading-none"
+                        style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
+                      >
+                        {dueCount}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
@@ -96,11 +99,11 @@ export function AppShell({
 
         {error && (
           <div
-            className="rounded-xl px-4 py-3 text-sm flex items-center justify-between gap-3"
+            className="rounded-[14px] border-2 px-4 py-3 text-sm font-semibold flex items-center justify-between gap-3"
             style={{
-              background: 'color-mix(in srgb, var(--accent) 8%, transparent)',
-              border: '1px solid color-mix(in srgb, var(--accent) 20%, transparent)',
-              color: 'var(--accent)',
+              background: 'color-mix(in srgb, var(--again) 8%, var(--surface))',
+              borderColor: 'color-mix(in srgb, var(--again) 30%, transparent)',
+              color: 'var(--again)',
             }}
           >
             <span>{error}</span>
@@ -115,8 +118,25 @@ export function AppShell({
         )}
 
         {loading ? (
-          <div className="py-16 flex flex-col items-center justify-center gap-3" style={{ color: 'var(--muted)' }}>
-            <div className="h-5 w-5 animate-pulse" style={{ background: 'var(--accent)' }} />
+          <div className="space-y-4 animate-pulse" role="status" aria-label="Loading">
+            <span className="sr-only">Loading…</span>
+            <div
+              className="rounded-2xl border p-5 space-y-3"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            >
+              <div className="h-3 w-36 rounded" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-16 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-10 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+            </div>
+            <div
+              className="rounded-2xl border p-5 space-y-2.5"
+              style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+            >
+              <div className="h-3 w-28 rounded" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-12 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-12 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-12 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+            </div>
           </div>
         ) : (
           children
@@ -135,15 +155,15 @@ export function AppShell({
               <Link
                 key={href}
                 href={href}
-                className="relative flex flex-col items-center justify-center gap-1 text-[11px] font-medium"
-                style={{ color: active ? 'var(--accent)' : 'var(--muted)' }}
+                className="relative flex flex-col items-center justify-center gap-1 text-[11px] font-bold"
+                style={{ color: active ? 'var(--accent-text)' : 'var(--muted)' }}
               >
                 <div className="relative">
                   <Icon className="h-5 w-5" />
                   {href === '/review' && dueCount > 0 && (
                     <span
                       className="absolute -top-1.5 -right-2.5 rounded-full px-1.5 py-px text-[9px] font-bold leading-none"
-                      style={{ background: 'var(--accent)', color: '#fff' }}
+                      style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
                     >
                       {dueCount > 99 ? '99+' : dueCount}
                     </span>

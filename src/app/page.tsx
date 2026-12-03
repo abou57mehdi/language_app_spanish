@@ -148,10 +148,7 @@ export default function CapturePage() {
   return (
     <AppShell>
       {/* Capture card */}
-      <div
-        className="rounded-2xl border p-5 space-y-4"
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-      >
+      <div className="card-3d p-5 space-y-4">
         <form
           onSubmit={(e) => { e.preventDefault(); void runTranslate(false); }}
           className="space-y-3"
@@ -183,20 +180,14 @@ export default function CapturePage() {
               }
             }}
             placeholder="e.g. madrugar, tengo que irme…"
-            className="w-full resize-none rounded-xl border px-4 py-3 text-base focus:outline-none"
-            style={{
-              background: 'var(--bg)',
-              borderColor: 'var(--border)',
-              color: 'var(--text)',
-            }}
+            className="input-3d w-full resize-none px-4 py-3 text-base"
           />
 
           <div className="flex items-center gap-2">
             <button
               type="submit"
               disabled={translating || !inputText.trim()}
-              className="flex-1 flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-40 cursor-pointer"
-              style={{ background: 'var(--accent)', color: '#fff' }}
+              className="btn-primary flex-1"
             >
               {translating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
               {translating ? 'Translating…' : 'Translate'}
@@ -206,8 +197,7 @@ export default function CapturePage() {
               <button
                 type="button"
                 onClick={() => { setInputText(''); setDraft(null); setTranslateError(null); inputRef.current?.focus(); }}
-                className="rounded-xl border px-4 py-2.5 text-sm font-medium cursor-pointer"
-                style={{ borderColor: 'var(--border)', color: 'var(--muted)', background: 'var(--surface)' }}
+                className="btn-secondary"
               >
                 Clear
               </button>
@@ -218,20 +208,19 @@ export default function CapturePage() {
         {/* Error */}
         {translateError && (
           <div
-            className="rounded-xl border p-3.5 space-y-2.5"
+            className="rounded-[14px] border-2 p-3.5 space-y-2.5"
             style={{
-              background: 'color-mix(in srgb, var(--accent) 6%, var(--surface))',
-              borderColor: 'color-mix(in srgb, var(--accent) 25%, transparent)',
+              background: 'color-mix(in srgb, var(--again) 6%, var(--surface))',
+              borderColor: 'color-mix(in srgb, var(--again) 30%, transparent)',
             }}
           >
-            <p className="text-sm" style={{ color: 'var(--accent)' }}>{translateError}</p>
+            <p className="text-sm font-semibold" style={{ color: 'var(--again)' }}>{translateError}</p>
             {inputText.trim() && (
               <button
                 type="button"
                 onClick={handleSaveRaw}
                 disabled={saving}
-                className="rounded-lg border px-3 py-1.5 text-xs font-semibold cursor-pointer"
-                style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)', background: 'var(--surface)' }}
+                className="btn-secondary !px-3 !py-1.5 !text-xs"
               >
                 Save raw Spanish anyway
               </button>
@@ -242,11 +231,11 @@ export default function CapturePage() {
         {/* Success banner */}
         {statusBanner && (
           <div
-            className="flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-sm font-medium"
+            className="flex items-center gap-2 rounded-[14px] border-2 px-3.5 py-2.5 text-sm font-bold"
             style={{
-              background: 'color-mix(in srgb, #4a9e6a 8%, var(--surface))',
-              borderColor: 'color-mix(in srgb, #4a9e6a 25%, transparent)',
-              color: '#2d7a4f',
+              background: 'var(--accent-soft)',
+              borderColor: 'var(--accent-border)',
+              color: 'var(--accent-text)',
             }}
           >
             <Check className="h-4 w-4 shrink-0" />
@@ -266,8 +255,8 @@ export default function CapturePage() {
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
-                  className="rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
-                  style={{ background: 'var(--accent)', color: '#fff' }}
+                  className="rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+                  style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
                 >
                   {draft.kind}
                 </span>
@@ -346,8 +335,7 @@ export default function CapturePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
-              style={{ background: 'var(--accent)', color: '#fff' }}
+              className="btn-primary w-full"
             >
               {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookmarkCheck className="h-4 w-4" />}
               {saving ? 'Saving…' : 'Save to library'}
@@ -379,12 +367,11 @@ export default function CapturePage() {
               return (
                 <li
                   key={item.id}
-                  className="rounded-xl border px-4 py-3 flex items-start justify-between gap-3"
-                  style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
+                  className="card-3d px-4 py-3 flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-semibold text-sm" style={{ color: 'var(--text)' }}>{item.text}</span>
+                      <span className="font-black text-sm" lang="es" style={{ color: 'var(--text)' }}>{item.text}</span>
                       {item.lemma && item.lemma.toLowerCase() !== item.text.toLowerCase() && (
                         <span className="text-xs" style={{ color: 'var(--muted)' }}>({item.lemma})</span>
                       )}
