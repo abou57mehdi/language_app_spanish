@@ -294,7 +294,7 @@ export default function LibraryPage() {
 
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-          <form onSubmit={handleSaveEdit} className="w-full sm:max-w-md rounded-t-2xl sm:card-3d p-5 space-y-3 max-h-[88dvh] overflow-y-auto">
+          <form onSubmit={handleSaveEdit} className="w-full sm:max-w-md rounded-t-2xl sm:card-3d bg-[var(--surface)] p-5 space-y-3 max-h-[88dvh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold">Edit item</h3>
               <button type="button" onClick={() => setEditingItem(null)} className="p-1 text-[var(--muted)]"><X className="h-4 w-4" /></button>
