@@ -20,7 +20,6 @@ import {
   resetUserWorkspace,
   saveOrDedupeItem,
   type SaveItemInput,
-  type WorkspaceScope,
 } from '@/lib/db';
 import { applySm2, isDue } from '@/lib/sm2';
 import { normalizeText } from '@/lib/text';
@@ -34,6 +33,9 @@ import type {
   VocabItem,
 } from '@/types/vocab';
 
+/** Route changes revalidate silently at most this often. */
+const REVALIDATE_AFTER_MS = 60_000;
+
 interface VocabContextValue {
   userId: string | null;
   userEmail: string | null;
@@ -42,7 +44,7 @@ interface VocabContextValue {
   shows: Show[];
   episodes: Episode[];
   items: VocabItem[];
-  /** Total library size; `items` may hold only the recent page. */
+  /** Total library size. */
   itemCount: number;
   reviewStates: ReviewState[];
   reviewStateMap: Map<string, ReviewState>;
@@ -112,10 +114,13 @@ export function VocabProvider({
 
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const currentUserIdRef = useRef<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hasLoadedRef = useRef(false);
-  const settledScopeRef = useRef<WorkspaceScope | null>(null);
+  // Last successful fetch, for throttling the silent route-change revalidate.
+  const lastFetchRef = useRef(0);
+  const revalidatingRef = useRef(false);
 
   const [shows, setShows] = useState<Show[]>([]);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
@@ -186,19 +191,9 @@ export function VocabProvider({
   }, []);
 
   const pathname = usePathname();
-  // Capture renders a recent slice plus two counts; every other route filters,
-  // groups or exports the whole workspace.
-  const scope: WorkspaceScope = pathname === '/' ? 'recent' : 'full';
-  const scopeRef = useRef<WorkspaceScope>(scope);
-  // Kept in a ref so the auth listener, which is subscribed once, reloads the
-  // slice the current route needs. Declared first so it settles before the
-  // navigation effect below reads it.
-  useEffect(() => {
-    scopeRef.current = scope;
-  }, [scope]);
 
   const fetchAndSetWorkspace = useCallback(
-    async (nextScope: WorkspaceScope) => {
+    async () => {
       const supabase = getSupabase();
       const {
         data: { user },
@@ -207,6 +202,7 @@ export function VocabProvider({
       if (userErr) throw userErr;
 
       if (!user) {
+        currentUserIdRef.current = null;
         setUserId(null);
         setUserEmail(null);
         setShows([]);
@@ -216,15 +212,15 @@ export function VocabProvider({
         setSettings(null);
         setItemCount(0);
         setDueCount(0);
-        settledScopeRef.current = nextScope;
         clearCache();
         return;
       }
 
+      currentUserIdRef.current = user.id;
       setUserId(user.id);
       setUserEmail(user.email ?? null);
 
-      const snapshot = await fetchWorkspaceData(supabase, user.id, nextScope);
+      const snapshot = await fetchWorkspaceData(supabase, user.id);
       setShows(snapshot.shows);
       setEpisodes(snapshot.episodes);
       setItems(snapshot.items);
@@ -232,7 +228,7 @@ export function VocabProvider({
       setSettings(snapshot.settings);
       setItemCount(snapshot.itemCount);
       setDueCount(snapshot.dueCount);
-      settledScopeRef.current = nextScope;
+      lastFetchRef.current = Date.now();
       writeCache({
         userId: user.id,
         userEmail: user.email ?? null,
@@ -252,7 +248,7 @@ export function VocabProvider({
     setLoading(true);
     setError(null);
     try {
-      await fetchAndSetWorkspace(scopeRef.current);
+      await fetchAndSetWorkspace();
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Failed to load synced data.',
@@ -270,6 +266,7 @@ export function VocabProvider({
       // flashes the full-screen spinner; the fresh fetch updates it quietly.
       const cached = readCache();
       if (cached && active) {
+        currentUserIdRef.current = cached.userId;
         setUserId(cached.userId);
         setUserEmail(cached.userEmail);
         setShows(cached.shows);
@@ -283,7 +280,7 @@ export function VocabProvider({
         setLoading(false);
       }
       try {
-        await fetchAndSetWorkspace(scopeRef.current);
+        await fetchAndSetWorkspace();
         hasLoadedRef.current = true;
       } catch (err) {
         if (active) {
@@ -304,14 +301,24 @@ export function VocabProvider({
       const {
         data: { subscription },
       } = supabase.auth.onAuthStateChange((event, session) => {
-        // INITIAL_SESSION fires immediately after mount, which re-ran the fetch
-        // that already happens above: 5 extra queries and a full-page spinner
-        // flash on every load. Only an actual sign-in needs a reload.
+        // SIGNED_IN can also fire when an existing session is confirmed after
+        // returning to the app. Reload only when the account actually changes.
         if (event === 'SIGNED_IN' && session?.user) {
-          void loadWorkspace();
-        } else if (!session?.user) {
+          if (currentUserIdRef.current !== session.user.id) {
+            void loadWorkspace();
+          }
+        } else if (event === 'SIGNED_OUT') {
+          currentUserIdRef.current = null;
           setUserId(null);
           setUserEmail(null);
+          setShows([]);
+          setEpisodes([]);
+          setItems([]);
+          setReviewStates([]);
+          setSettings(null);
+          setItemCount(0);
+          setDueCount(0);
+          clearCache();
           setLoading(false);
         }
       });
@@ -324,16 +331,25 @@ export function VocabProvider({
       active = false;
       unsubscribe?.();
     };
-  }, [fetchAndSetWorkspace, getSupabase, loadWorkspace]);
+  }, [clearCache, fetchAndSetWorkspace, getSupabase, loadWorkspace, readCache]);
 
-  // Only refetch when the route needs a different slice. Library and Review
-  // share the full workspace and mutations already update it in place, so
-  // moving between them costs no queries.
+  // Every route shares one in-memory workspace, so tab switches render
+  // instantly from state. Mutations keep it fresh in place; this effect only
+  // catches changes made on other devices, revalidating silently (no loading
+  // screen) when the data is older than a minute.
   useEffect(() => {
     if (!hasLoadedRef.current) return;
-    if (settledScopeRef.current === scope) return;
-    void loadWorkspace();
-  }, [loadWorkspace, scope]);
+    if (Date.now() - lastFetchRef.current < REVALIDATE_AFTER_MS) return;
+    if (revalidatingRef.current) return;
+    revalidatingRef.current = true;
+    void fetchAndSetWorkspace()
+      .catch(() => {
+        // Keep showing the stale workspace; the next mutation or reload retries.
+      })
+      .finally(() => {
+        revalidatingRef.current = false;
+      });
+  }, [fetchAndSetWorkspace, pathname]);
 
   const reviewStateMap = useMemo(
     () => new Map(reviewStates.map((s) => [s.item_id, s])),
@@ -655,6 +671,7 @@ export function VocabProvider({
 
   const signOut = useCallback(async () => {
     await getSupabase().auth.signOut();
+    currentUserIdRef.current = null;
     setUserId(null);
     setUserEmail(null);
     clearCache();

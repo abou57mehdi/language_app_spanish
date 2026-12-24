@@ -12,8 +12,6 @@ import type {
   VocabItem,
 } from '@/types/vocab';
 
-export type WorkspaceScope = 'recent' | 'full';
-
 /** How many of the newest items the capture page renders. */
 export const RECENT_ITEM_LIMIT = 10;
 
@@ -26,7 +24,7 @@ export interface WorkspaceData {
 }
 
 export interface WorkspaceSnapshot extends WorkspaceData {
-  /** Total items in the library, even when only the recent page was loaded. */
+  /** Total items in the library. */
   itemCount: number;
   dueCount: number;
 }
@@ -60,70 +58,15 @@ async function ensureSettings(
 }
 
 /**
- * Loads the slice of the workspace a route actually renders.
- *
- * `recent` (the capture page) needs the ten newest items plus two counts, so it
- * skips the items table scan and the review history entirely. `full` is for
- * library, review and settings, which filter, group or export every row — the
- * export in particular round-trips complete item rows, so items stay `*`.
+ * Loads the whole workspace in one snapshot shared by every route: the
+ * capture page derives its recent slice in memory, and library, review and
+ * settings filter, group or export every row — the export in particular
+ * round-trips complete item rows, so items stay `*`.
  */
 export async function fetchWorkspaceData(
   supabase: SupabaseClient,
   userId: string,
-  scope: WorkspaceScope,
 ): Promise<WorkspaceSnapshot> {
-  if (scope === 'recent') {
-    // Items are due when their review state is missing or past due, matching
-    // isDue(). Counting the not-yet-due states and subtracting them from the
-    // item total covers both cases without listing every row.
-    const notDueAt = new Date().toISOString();
-    const [showsRes, episodesRes, settingsRes, itemsRes, countRes, notDueRes] =
-      await Promise.all([
-        supabase
-          .from('shows')
-          .select(SHOW_COLUMNS)
-          .order('created_at', { ascending: true }),
-        supabase
-          .from('episodes')
-          .select(EPISODE_COLUMNS)
-          .order('created_at', { ascending: true }),
-        supabase.from('user_settings').select(SETTINGS_COLUMNS).maybeSingle(),
-        supabase
-          .from('items')
-          .select('*')
-          .order('created_at', { ascending: false })
-          .limit(RECENT_ITEM_LIMIT),
-        supabase.from('items').select('id', { count: 'exact', head: true }),
-        supabase
-          .from('review_states')
-          .select('item_id', { count: 'exact', head: true })
-          .gt('due_at', notDueAt),
-      ]);
-
-    if (showsRes.error) throw showsRes.error;
-    if (episodesRes.error) throw episodesRes.error;
-    if (itemsRes.error) throw itemsRes.error;
-    if (countRes.error) throw countRes.error;
-    if (notDueRes.error) throw notDueRes.error;
-    if (settingsRes.error) throw settingsRes.error;
-
-    const itemCount = countRes.count ?? 0;
-
-    return {
-      shows: (showsRes.data ?? []) as Show[],
-      episodes: (episodesRes.data ?? []) as Episode[],
-      items: (itemsRes.data ?? []) as VocabItem[],
-      reviewStates: [],
-      settings: await ensureSettings(
-        supabase,
-        userId,
-        settingsRes.data as UserSettings | null,
-      ),
-      itemCount,
-      dueCount: Math.max(0, itemCount - (notDueRes.count ?? 0)),
-    };
-  }
-
   const [showsRes, episodesRes, itemsRes, reviewsRes, settingsRes] =
     await Promise.all([
       supabase
