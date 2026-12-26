@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mergeImportData } from '@/lib/export';
+import { isMissingGrammarTable } from '@/lib/grammar-store';
 import { createInitialReviewState } from '@/lib/sm2';
 import { normalizeText } from '@/lib/text';
 import type {
@@ -401,4 +402,10 @@ export async function resetUserWorkspace(
     .update({ current_show_id: null, current_episode_id: null })
     .eq('user_id', userId);
   if (setErr) throw setErr;
+
+  const { error: grammarErr } = await supabase
+    .from('grammar_states')
+    .delete()
+    .eq('user_id', userId);
+  if (grammarErr && !isMissingGrammarTable(grammarErr)) throw grammarErr;
 }

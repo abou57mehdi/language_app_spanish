@@ -122,3 +122,23 @@ create policy "review_states_owner_all" on public.review_states
 drop policy if exists "user_settings_owner_all" on public.user_settings;
 create policy "user_settings_owner_all" on public.user_settings
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- 6. Grammar progress: one SM-2 schedule per lesson.
+-- Lesson content lives in src/lib/grammar-lessons.ts; lesson_id is its id.
+create table if not exists public.grammar_states (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  lesson_id text not null,
+  ease double precision not null default 2.5 check (ease >= 1.3),
+  interval_days integer not null default 0 check (interval_days >= 0),
+  repetitions integer not null default 0 check (repetitions >= 0),
+  lapses integer not null default 0 check (lapses >= 0),
+  due_at timestamptz not null default now(),
+  last_reviewed_at timestamptz,
+  primary key (user_id, lesson_id)
+);
+
+alter table public.grammar_states enable row level security;
+
+drop policy if exists "grammar_states_owner_all" on public.grammar_states;
+create policy "grammar_states_owner_all" on public.grammar_states
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

@@ -235,6 +235,62 @@ button, a, input, select, textarea {
 .rate-good  { --rk: var(--good);  --rk-edge: var(--good-edge); }
 .rate-easy  { --rk: var(--easy);  --rk-edge: var(--easy-edge); }
 
+/* Grammar path: round 3D lesson buttons */
+.lesson-node {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--muted);
+  box-shadow: 0 6px 0 var(--border-strong);
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+.lesson-node-on {
+  background: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: 0 6px 0 var(--accent-edge);
+}
+.lesson-node-due {
+  background: var(--hard);
+  color: #ffffff;
+  box-shadow: 0 6px 0 var(--hard-edge);
+}
+.group:hover .lesson-node { filter: brightness(1.05); }
+.group:active .lesson-node {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--border-strong);
+}
+
+/* Grammar tap answers */
+.answer-key {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: var(--r-btn);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.answer-key:hover:enabled { background: var(--surface-2); }
+.answer-key:active:enabled { transform: translateY(2px); }
+.answer-key:disabled { cursor: default; }
+.answer-right {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.answer-wrong {
+  border-color: var(--again);
+  color: var(--again);
+}
+
 /* Progress bar: border track, accent fill, white highlight stripe */
 .progress-3d {
   height: 14px;
@@ -262,10 +318,11 @@ button, a, input, select, textarea {
 
 /* Reduced motion: no translate/scale press effects */
 @media (prefers-reduced-motion: reduce) {
-  .btn-primary, .btn-secondary, .rate-key, .progress-3d-fill {
+  .btn-primary, .btn-secondary, .rate-key, .progress-3d-fill, .lesson-node {
     transition: none;
   }
-  .btn-primary:active, .btn-secondary:active, .rate-key:active {
+  .btn-primary:active, .btn-secondary:active, .rate-key:active,
+  .group:active .lesson-node, .answer-key:active:enabled {
     transform: none;
   }
 }

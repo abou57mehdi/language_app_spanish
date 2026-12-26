@@ -21,6 +21,7 @@ import {
   saveOrDedupeItem,
   type SaveItemInput,
 } from '@/lib/db';
+import { clearLocalGrammar } from '@/lib/grammar-store';
 import { applySm2, isDue } from '@/lib/sm2';
 import { normalizeText } from '@/lib/text';
 import type {
@@ -665,6 +666,7 @@ export function VocabProvider({
   const resetAllData = useCallback(async () => {
     if (!userId) throw new Error('Not signed in.');
     await resetUserWorkspace(getSupabase(), userId);
+    clearLocalGrammar(userId);
     clearCache();
     await loadWorkspace();
   }, [clearCache, getSupabase, loadWorkspace, userId]);

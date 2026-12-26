@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  BookOpen,
   Brain,
   Library,
   PlusCircle,
@@ -18,8 +19,14 @@ const NAV_ITEMS = [
   { href: '/', label: 'Capture', icon: PlusCircle },
   { href: '/library', label: 'Library', icon: Library },
   { href: '/review', label: 'Review', icon: Brain },
+  { href: '/grammar', label: 'Grammar', icon: BookOpen },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
+
+/** Lessons live under /grammar/…, so nested routes keep their tab lit. */
+function isActiveRoute(pathname: string, href: string): boolean {
+  return pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+}
 
 export function AppShell({
   children,
@@ -63,7 +70,7 @@ export function AppShell({
             {/* Desktop nav */}
             <nav className="hidden md:flex items-center gap-0.5">
               {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-                const active = pathname === href;
+                const active = isActiveRoute(pathname, href);
                 return (
                   <Link
                     key={href}
@@ -148,9 +155,9 @@ export function AppShell({
         className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t"
         style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
-        <div className="grid grid-cols-4 h-16">
+        <div className="grid grid-cols-5 h-16">
           {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href;
+            const active = isActiveRoute(pathname, href);
             return (
               <Link
                 key={href}
