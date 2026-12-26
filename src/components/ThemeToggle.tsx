@@ -27,7 +27,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label="Toggle light/dark theme"
       title="Toggle theme"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center border-2 border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--border-strong)] cursor-pointer"
     >
       <Moon className="h-4 w-4 dark:hidden" aria-hidden="true" />
       <Sun className="h-4 w-4 hidden dark:block" aria-hidden="true" />

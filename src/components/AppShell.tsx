@@ -78,7 +78,7 @@ export function AppShell({
                   <Link
                     key={href}
                     href={href}
-                    className="relative flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-extrabold"
+                    className="relative flex items-center gap-1.5 px-3 py-1.5 text-sm font-extrabold"
                     style={{
                       color: active ? 'var(--accent-text)' : 'var(--muted)',
                       background: active ? 'var(--accent-soft)' : 'transparent',
@@ -88,7 +88,7 @@ export function AppShell({
                     <span>{label}</span>
                     {href === '/review' && dueCount > 0 && (
                       <span
-                        className="ml-0.5 rounded-full px-1.5 py-px text-[10px] font-bold leading-none"
+                        className="ml-0.5 px-1.5 py-px text-[10px] font-bold leading-none"
                         style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
                       >
                         {dueCount}
@@ -111,7 +111,7 @@ export function AppShell({
 
         {error && (
           <div
-            className="rounded-[14px] border-2 px-4 py-3 text-sm font-semibold flex items-center justify-between gap-3"
+            className="border-2 px-4 py-3 text-sm font-semibold flex items-center justify-between gap-3"
             style={{
               background: 'color-mix(in srgb, var(--again) 8%, var(--surface))',
               borderColor: 'color-mix(in srgb, var(--again) 30%, transparent)',
@@ -133,21 +133,21 @@ export function AppShell({
           <div className="space-y-4 animate-pulse" role="status" aria-label="Loading">
             <span className="sr-only">Loading…</span>
             <div
-              className="rounded-2xl border p-5 space-y-3"
+              className="border p-5 space-y-3"
               style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
             >
-              <div className="h-3 w-36 rounded" style={{ background: 'var(--surface-subtle)' }} />
-              <div className="h-16 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
-              <div className="h-10 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-3 w-36" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-16" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-10" style={{ background: 'var(--surface-subtle)' }} />
             </div>
             <div
-              className="rounded-2xl border p-5 space-y-2.5"
+              className="border p-5 space-y-2.5"
               style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
             >
-              <div className="h-3 w-28 rounded" style={{ background: 'var(--surface-subtle)' }} />
-              <div className="h-12 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
-              <div className="h-12 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
-              <div className="h-12 rounded-xl" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-3 w-28" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-12" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-12" style={{ background: 'var(--surface-subtle)' }} />
+              <div className="h-12" style={{ background: 'var(--surface-subtle)' }} />
             </div>
           </div>
         ) : (
@@ -174,7 +174,7 @@ export function AppShell({
                   <Icon className="h-5 w-5" />
                   {href === '/review' && dueCount > 0 && (
                     <span
-                      className="absolute -top-1.5 -right-2.5 rounded-full px-1.5 py-px text-[9px] font-bold leading-none"
+                      className="absolute -top-1.5 -right-2.5 px-1.5 py-px text-[9px] font-bold leading-none"
                       style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
                     >
                       {dueCount > 99 ? '99+' : dueCount}

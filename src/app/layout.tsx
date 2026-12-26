@@ -31,15 +31,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#131f24' },
-  ],
+  themeColor: '#ffffff',
 };
 
-// Resolve the theme before first paint: stored choice wins, else the OS
-// preference. Components and the `dark:` variant read data-theme only.
-const themeInit = `try{var t=localStorage.getItem('palabras-theme');if(t!=='light'&&t!=='dark'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}`;
+// Resolve the theme before first paint: stored choice wins, else light.
+// Components and the `dark:` variant read data-theme only.
+const themeInit = `try{var t=localStorage.getItem('palabras-theme');if(t!=='light'&&t!=='dark'){t='light'}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({
   children,

@@ -208,7 +208,7 @@ export default function CapturePage() {
         {/* Error */}
         {translateError && (
           <div
-            className="rounded-[14px] border-2 p-3.5 space-y-2.5"
+            className="border-2 p-3.5 space-y-2.5"
             style={{
               background: 'color-mix(in srgb, var(--again) 6%, var(--surface))',
               borderColor: 'color-mix(in srgb, var(--again) 30%, transparent)',
@@ -231,7 +231,7 @@ export default function CapturePage() {
         {/* Success banner */}
         {statusBanner && (
           <div
-            className="flex items-center gap-2 rounded-[14px] border-2 px-3.5 py-2.5 text-sm font-bold"
+            className="flex items-center gap-2 border-2 px-3.5 py-2.5 text-sm font-bold"
             style={{
               background: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
@@ -246,7 +246,7 @@ export default function CapturePage() {
         {/* Translation draft */}
         {draft && (
           <div
-            className="rounded-xl border p-4 space-y-3.5"
+            className="border p-4 space-y-3.5"
             style={{
               background: 'var(--accent-soft)',
               borderColor: 'var(--accent-border)',
@@ -255,14 +255,14 @@ export default function CapturePage() {
             <div className="flex items-start justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
-                  className="rounded-md px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
+                  className="px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide"
                   style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
                 >
                   {draft.kind}
                 </span>
                 {draft.pos && (
                   <span
-                    className="rounded-md border px-2 py-0.5 text-[11px]"
+                    className="border px-2 py-0.5 text-[11px]"
                     style={{ borderColor: 'var(--accent-border)', color: 'var(--muted)', background: 'var(--surface)' }}
                   >
                     {draft.pos}
@@ -275,8 +275,8 @@ export default function CapturePage() {
                 )}
                 {fromCache && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-medium"
-                    style={{ background: 'color-mix(in srgb, #d4a017 15%, transparent)', color: '#a07010' }}
+                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium"
+                    style={{ background: 'color-mix(in srgb, #d4a017 15%, transparent)', color: 'var(--text-secondary)' }}
                   >
                     <Zap className="h-3 w-3" /> Cached
                   </span>
@@ -287,7 +287,7 @@ export default function CapturePage() {
                 type="button"
                 onClick={() => void runTranslate(true)}
                 disabled={translating}
-                className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium cursor-pointer"
+                className="inline-flex items-center gap-1 border px-2.5 py-1 text-xs font-medium cursor-pointer"
                 style={{ borderColor: 'var(--accent-border)', color: 'var(--muted)', background: 'var(--surface)' }}
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${translating ? 'animate-spin' : ''}`} />
@@ -303,7 +303,7 @@ export default function CapturePage() {
                 type="text"
                 value={draft.translation}
                 onChange={(e) => setDraft({ ...draft, translation: e.target.value })}
-                className="w-full rounded-xl border px-3.5 py-2.5 text-base font-semibold focus:outline-none"
+                className="w-full border px-3.5 py-2.5 text-base font-semibold focus:outline-none"
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
               />
             </div>
@@ -325,7 +325,7 @@ export default function CapturePage() {
                   value={draft.contextSentence}
                   onChange={(e) => setDraft({ ...draft, contextSentence: e.target.value })}
                   placeholder={`Sentence from the show with "${draft.sourceText}"`}
-                  className="w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none"
+                  className="w-full border px-3.5 py-2.5 text-sm focus:outline-none"
                   style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
                 />
               </div>
@@ -354,7 +354,7 @@ export default function CapturePage() {
 
         {recentItems.length === 0 ? (
           <div
-            className="rounded-2xl border border-dashed p-10 text-center text-sm"
+            className="border border-dashed p-10 text-center text-sm"
             style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}
           >
             No captured words yet. Type a Spanish word above to get started.
@@ -377,7 +377,7 @@ export default function CapturePage() {
                       )}
                       {item.seen_count > 1 && (
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                          className="px-2 py-0.5 text-[10px] font-semibold"
                           style={{ background: 'var(--surface-subtle)', color: 'var(--muted)' }}
                         >
                           ×{item.seen_count}

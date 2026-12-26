@@ -11,7 +11,7 @@ export function SpeakButton({ text }: { text: string }) {
       onClick={() => speakSpanish(text)}
       aria-label="Speak in Spanish"
       title="Speak"
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+      className="inline-flex h-8 w-8 shrink-0 items-center justify-center border border-[var(--border)] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent-text)] cursor-pointer"
     >
       <Volume2 className="h-4 w-4" />
     </button>

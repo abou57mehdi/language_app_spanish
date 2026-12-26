@@ -61,7 +61,7 @@ export default function LoginPage() {
       style={{ background: 'var(--bg)' }}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border p-7 space-y-6"
+        className="w-full max-w-sm border p-7 space-y-6"
         style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         {/* Logo */}
@@ -75,7 +75,7 @@ export default function LoginPage() {
 
         {/* Mode tabs */}
         <div
-          className="grid grid-cols-3 gap-1 rounded-xl p-1 text-xs font-medium"
+          className="grid grid-cols-3 gap-1 p-1 text-xs font-medium"
           style={{ background: 'var(--surface-subtle)' }}
         >
           {(['signin', 'signup', 'magic'] as const).map((m) => (
@@ -83,7 +83,7 @@ export default function LoginPage() {
               key={m}
               type="button"
               onClick={() => { setMode(m); setError(null); setNotice(null); }}
-              className="rounded-lg py-1.5 cursor-pointer"
+              className="py-1.5 cursor-pointer"
               style={{
                 background: mode === m ? 'var(--surface)' : 'transparent',
                 color: mode === m ? 'var(--text)' : 'var(--muted)',
@@ -111,7 +111,7 @@ export default function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border pl-10 pr-4 py-2.5 text-sm focus:outline-none"
+                className="w-full border pl-10 pr-4 py-2.5 text-sm focus:outline-none"
                 style={{ background: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
               />
             </div>
@@ -134,7 +134,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-xl border pl-10 pr-4 py-2.5 text-sm focus:outline-none"
+                  className="w-full border pl-10 pr-4 py-2.5 text-sm focus:outline-none"
                   style={{ background: 'var(--bg)', borderColor: 'var(--border)', color: 'var(--text)' }}
                 />
               </div>
@@ -143,7 +143,7 @@ export default function LoginPage() {
 
           {error && (
             <p
-              className="rounded-xl border px-3.5 py-2.5 text-xs"
+              className="border px-3.5 py-2.5 text-xs"
               style={{
                 background: 'color-mix(in srgb, var(--accent) 8%, var(--surface))',
                 borderColor: 'color-mix(in srgb, var(--accent) 25%, transparent)',
@@ -156,7 +156,7 @@ export default function LoginPage() {
 
           {notice && (
             <p
-              className="rounded-xl border px-3.5 py-2.5 text-xs"
+              className="border px-3.5 py-2.5 text-xs"
               style={{
                 background: 'color-mix(in srgb, #4a9e6a 8%, var(--surface))',
                 borderColor: 'color-mix(in srgb, #4a9e6a 25%, transparent)',
@@ -170,8 +170,8 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
-            style={{ background: 'var(--accent)', color: '#fff' }}
+            className="w-full flex items-center justify-center gap-2 py-2.5 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+            style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send magic link'}

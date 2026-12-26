@@ -128,12 +128,12 @@ export default function SettingsPage() {
       <h1 className="text-lg font-bold">Settings</h1>
 
       {message && (
-        <p className="rounded-xl bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
+        <p className="bg-emerald-500/10 border border-emerald-500/25 px-3 py-2 text-xs text-emerald-700 dark:text-emerald-300">
           {message}
         </p>
       )}
       {error && (
-        <p className="rounded-xl bg-red-500/10 border border-red-500/25 px-3 py-2 text-xs text-red-600 dark:text-red-400">
+        <p className="bg-red-500/10 border border-red-500/25 px-3 py-2 text-xs text-red-600 dark:text-red-400">
           {error}
         </p>
       )}
@@ -149,7 +149,7 @@ export default function SettingsPage() {
         <button
           type="button"
           onClick={handleSignOut}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
+          className="inline-flex items-center gap-1.5 border border-[var(--border)] px-3 py-2 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" /> Sign out
         </button>
@@ -173,7 +173,7 @@ export default function SettingsPage() {
                 review_direction: e.target.value as 'es_en' | 'en_es',
               })
             }
-            className="rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold"
+            className="border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs font-semibold"
           >
             <option value="es_en">ES → EN</option>
             <option value="en_es">EN → ES</option>
@@ -208,7 +208,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={handleExportJson}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 px-3 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 border border-[var(--border)] bg-[var(--bg)] py-2.5 px-3 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> Export JSON
           </button>
@@ -217,7 +217,7 @@ export default function SettingsPage() {
             type="button"
             disabled={busy}
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 px-3 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 border border-[var(--border)] bg-[var(--bg)] py-2.5 px-3 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5" /> Import JSON
           </button>
@@ -232,7 +232,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--bg)] py-2.5 px-3 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 border border-[var(--border)] bg-[var(--bg)] py-2.5 px-3 text-xs font-semibold hover:border-[var(--accent)] cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" /> Anki CSV
           </button>
@@ -251,7 +251,7 @@ export default function SettingsPage() {
       </section>
 
       {/* Danger Zone */}
-      <section className="rounded-2xl border border-red-500/30 bg-red-500/5 p-4 space-y-3">
+      <section className="border border-red-500/30 bg-red-500/5 p-4 space-y-3">
         <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
           <AlertTriangle className="h-4 w-4" />
           <h2 className="text-sm font-bold">Danger zone</h2>
@@ -261,7 +261,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setConfirmReset(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/40 px-3.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 cursor-pointer"
+            className="inline-flex items-center gap-1.5 border border-red-500/40 px-3.5 py-2 text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5" /> Reset all data
           </button>
@@ -276,14 +276,14 @@ export default function SettingsPage() {
                 type="button"
                 disabled={busy}
                 onClick={() => void handleReset()}
-                className="rounded-xl bg-red-600 text-white px-3.5 py-2 text-xs font-semibold hover:bg-red-700 cursor-pointer"
+                className="bg-red-100 text-red-700 px-3.5 py-2 text-xs font-semibold hover:bg-red-200 cursor-pointer"
               >
                 Confirm permanent reset
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="rounded-xl px-3 py-2 text-xs text-[var(--muted)]"
+                className="px-3 py-2 text-xs text-[var(--muted)]"
               >
                 Cancel
               </button>

@@ -19,6 +19,72 @@ export interface GroupLibraryItemsArgs {
   showFilter: string;
 }
 
+export interface PaginatedLibraryShowGroup extends LibraryShowGroup {
+  episodeGroups: (LibraryEpisodeGroup & { totalCount: number })[];
+  totalGeneralCount: number;
+}
+
+/** Paginate rendered cards, including repeated appearances across episodes. */
+export function paginateLibraryGroups(
+  groups: LibraryShowGroup[],
+  uncategorizedItems: VocabItem[],
+  requestedPage: number,
+  pageSize: number,
+): {
+  groups: PaginatedLibraryShowGroup[];
+  uncategorizedItems: VocabItem[];
+  totalCards: number;
+  pageCount: number;
+  page: number;
+} {
+  const totalCards = groups.reduce(
+    (sum, group) =>
+      sum + group.noEpisodeItems.length +
+      group.episodeGroups.reduce((episodeSum, episode) => episodeSum + episode.items.length, 0),
+    uncategorizedItems.length,
+  );
+  const pageCount = Math.max(1, Math.ceil(totalCards / pageSize));
+  const page = Math.min(Math.max(1, requestedPage), pageCount);
+  const first = (page - 1) * pageSize;
+  const last = first + pageSize;
+  let cursor = 0;
+
+  const takePage = (items: VocabItem[]): VocabItem[] => {
+    const start = Math.max(0, first - cursor);
+    const end = Math.min(items.length, last - cursor);
+    cursor += items.length;
+    return items.slice(start, end);
+  };
+
+  const pageGroups = groups
+    .map((group) => {
+      const episodeGroups = group.episodeGroups.map((episode) => ({
+        ...episode,
+        totalCount: episode.items.length,
+        items: takePage(episode.items),
+      }));
+      const noEpisodeItems = takePage(group.noEpisodeItems);
+      return {
+        ...group,
+        episodeGroups,
+        noEpisodeItems,
+        totalGeneralCount: group.noEpisodeItems.length,
+      };
+    })
+    .filter((group) =>
+      group.noEpisodeItems.length > 0 ||
+      group.episodeGroups.some((episode) => episode.items.length > 0),
+    );
+
+  return {
+    groups: pageGroups,
+    uncategorizedItems: takePage(uncategorizedItems),
+    totalCards,
+    pageCount,
+    page,
+  };
+}
+
 /**
  * Groups already-filtered library items under their show and episode.
  *

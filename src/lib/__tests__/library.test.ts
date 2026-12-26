@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { groupLibraryItems } from '../grouping';
+import { groupLibraryItems, paginateLibraryGroups } from '../grouping';
 import type { Episode, Show, VocabItem } from '../../types/vocab';
 
 function makeShow(id: string, name = id): Show {
@@ -130,4 +130,33 @@ test('groupLibraryItems filters show cards by showFilter and returns none for un
 
   const uncategorized = groupLibraryItems({ shows, episodes, items, showFilter: 'uncategorized' });
   assert.deepEqual(uncategorized, []);
+});
+
+test('paginateLibraryGroups shows every card once across pages and keeps totals', () => {
+  const items = Array.from({ length: 7 }, (_, i) =>
+    makeItem(`i${i}`, i < 5 ? { show_id: 's1', episode_id: 'e1' } : { show_id: 's2' }),
+  );
+  const groups = groupLibraryItems({
+    shows: [makeShow('s1'), makeShow('s2')],
+    episodes: [makeEpisode('e1', 's1')],
+    items,
+    showFilter: 'all',
+  });
+  const loose = [makeItem('u1')];
+  const seen: string[] = [];
+  for (let page = 1; page <= 3; page++) {
+    const res = paginateLibraryGroups(groups, loose, page, 3);
+    assert.equal(res.pageCount, 3);
+    assert.equal(res.totalCards, 8);
+    for (const group of res.groups) {
+      for (const ep of group.episodeGroups) {
+        assert.equal(ep.totalCount, 5);
+        seen.push(...ep.items.map((i) => i.id));
+      }
+      seen.push(...group.noEpisodeItems.map((i) => i.id));
+    }
+    seen.push(...res.uncategorizedItems.map((i) => i.id));
+  }
+  assert.deepEqual(seen, [...items, ...loose].map((i) => i.id));
+  assert.equal(paginateLibraryGroups(groups, loose, 99, 3).page, 3);
 });
