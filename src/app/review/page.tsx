@@ -85,6 +85,7 @@ function ReviewContent() {
   }>({ reviewed: 0, correct: 0, earliestNextDue: null });
 
   const [busy, setBusy] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const effectiveShowId =
     selectedShowId || settings?.current_show_id || shows[0]?.id || '';
@@ -169,6 +170,7 @@ function ReviewContent() {
   const handleRate = async (rating: ReviewRating) => {
     if (!currentCard || busy) return;
     setBusy(true);
+    setSaveError(null);
     try {
       const updatedState = await recordReview(currentCard.item.id, rating);
 
@@ -200,10 +202,27 @@ function ReviewContent() {
       setFlipped(false);
       setClozeInput('');
       setClozeFeedback(null);
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save your answer. Try again.');
     } finally {
       setBusy(false);
     }
   };
+
+  const toggleDirection = async () => {
+    setSaveError(null);
+    try {
+      await updateSettings({
+        review_direction: reverseDirection ? 'es_en' : 'en_es',
+      });
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : 'Could not save the setting. Try again.');
+    }
+  };
+
+  const errorNote = saveError && (
+    <p role="alert" className="bg-red-500/10 border border-red-500/20 px-3 py-2 text-xs text-red-600 dark:text-red-400">{saveError}</p>
+  );
 
   const handleClozeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -321,7 +340,10 @@ function ReviewContent() {
           </span>
           <button
             type="button"
-            onClick={() => setQueue(null)}
+            onClick={() => {
+              setQueue(null);
+              setSaveError(null);
+            }}
             className="hover:text-[var(--text)] underline cursor-pointer"
           >
             End session
@@ -342,6 +364,8 @@ function ReviewContent() {
             }}
           />
         </div>
+
+        {errorNote}
 
         {currentCard.mode === 'flashcard' ? (
           <div className="perspective-[1200px]">
@@ -555,16 +579,13 @@ function ReviewContent() {
   // 3. Setup / Scope picker
   return (
     <AppShell hideSessionBar>
+      {errorNote}
       <section className="card-3d p-5 space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-black">Review</h1>
           <button
             type="button"
-            onClick={() =>
-              void updateSettings({
-                review_direction: reverseDirection ? 'es_en' : 'en_es',
-              })
-            }
+            onClick={() => void toggleDirection()}
             className="inline-flex items-center gap-1.5 border-2 border-[var(--border)] px-3 py-1.5 text-xs font-extrabold hover:border-[var(--border-strong)] cursor-pointer"
           >
             <ArrowLeftRight className="h-3.5 w-3.5" />

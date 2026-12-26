@@ -89,6 +89,8 @@ export function SessionBar() {
     try {
       await setSessionContext(null, null);
       setOpen(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to update session.');
     } finally {
       setBusy(false);
     }

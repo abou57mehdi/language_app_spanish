@@ -50,6 +50,15 @@ export default function SettingsPage() {
 
   const dateStamp = new Date().toISOString().slice(0, 10);
 
+  const saveSettings = async (patch: Parameters<typeof updateSettings>[0]) => {
+    setError(null);
+    try {
+      await updateSettings(patch);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the setting. Try again.');
+    }
+  };
+
   const handleExportJson = () => {
     const payload = buildExportPayload({
       shows,
@@ -169,7 +178,7 @@ export default function SettingsPage() {
           <select
             value={settings?.review_direction ?? 'es_en'}
             onChange={(e) =>
-              void updateSettings({
+              void saveSettings({
                 review_direction: e.target.value as 'es_en' | 'en_es',
               })
             }
@@ -193,7 +202,7 @@ export default function SettingsPage() {
             type="checkbox"
             checked={settings?.accent_sensitive ?? false}
             onChange={(e) =>
-              void updateSettings({ accent_sensitive: e.target.checked })
+              void saveSettings({ accent_sensitive: e.target.checked })
             }
             className="h-4 w-4 accent-[var(--accent)]"
           />
