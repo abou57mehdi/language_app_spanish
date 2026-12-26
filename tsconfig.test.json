@@ -22,8 +22,10 @@
     "src/lib/grouping.ts",
     "src/lib/grammar-lessons.ts",
     "src/lib/grammar.ts",
+    "src/lib/translate.ts",
     "src/lib/__tests__/core.test.ts",
     "src/lib/__tests__/library.test.ts",
-    "src/lib/__tests__/grammar.test.ts"
+    "src/lib/__tests__/grammar.test.ts",
+    "src/lib/__tests__/translate.test.ts"
   ]
 }

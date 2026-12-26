@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
-import type { ItemKind, TranslationResult } from '@/types/vocab';
+import { TranslationError, translateText } from '@/lib/translate';
 
 const MAX_INPUT_LENGTH = 300;
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -27,14 +27,6 @@ function isAllowedEmail(email: string | undefined): boolean {
   const allowed = raw.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
   if (allowed.length === 0) return true;
   return allowed.includes(email.toLowerCase());
-}
-
-function normalizeKind(value: unknown, text: string): ItemKind {
-  if (value === 'word' || value === 'phrase' || value === 'sentence') return value;
-  const wordCount = text.trim().split(/\s+/).length;
-  if (wordCount === 1) return 'word';
-  if (wordCount <= 4 && !/[.!?¿¡]/.test(text)) return 'phrase';
-  return 'sentence';
 }
 
 export async function POST(request: Request) {
@@ -66,76 +58,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Too many lookups right now. Please wait a moment.' }, { status: 429 });
     }
 
-    const apiKey = process.env.OPENROUTER_API_KEY;
-    if (!apiKey) {
-      return NextResponse.json({ error: 'OPENROUTER_API_KEY is not configured on the server.' }, { status: 500 });
-    }
-
-    const model = process.env.OPENROUTER_MODEL || 'nvidia/nemotron-3.5-lightning:free';
-
-    const prompt = [
-      'You are a Spanish-to-English translator helping a learner watching Spanish TV series.',
-      'Translate the Spanish input into natural English (handling informal dialogue, slang, and regional Spanish).',
-      'Return ONLY a JSON object with these fields:',
-      '- kind: "word" for a single word, "phrase" for a multi-word expression/idiom, or "sentence" for a full clause/sentence.',
-      '- translation: natural English translation.',
-      '- lemma: dictionary base form in Spanish (for words/phrases; empty string for full sentences).',
-      '- pos: concise part of speech (e.g., "noun", "verb", "adjective", "verb phrase", "idiom", or empty string for sentences).',
-      '- note: optional very short usage/grammar/slang note in English (max ~12 words, or empty string).',
-      '',
-      `Spanish input: ${JSON.stringify(rawText)}`,
-    ].join('\n');
-
-    const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'user', content: prompt }],
-        response_format: { type: 'json_object' },
-        temperature: 0.2,
-      }),
-    });
-
-    if (res.status === 429) {
-      return NextResponse.json({ error: 'Rate limit reached. Please wait a moment.' }, { status: 429 });
-    }
-
-    if (!res.ok) {
-      const errText = await res.text().catch(() => '');
-      return NextResponse.json(
-        { error: `Translation service error (${res.status}). ${errText.slice(0, 120)}`.trim() },
-        { status: 502 },
-      );
-    }
-
-    const json = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-
-    const rawOutput = json.choices?.[0]?.message?.content ?? '';
-    if (!rawOutput) {
-      return NextResponse.json({ error: 'Translation service returned an empty response.' }, { status: 502 });
-    }
-
-    const parsed = JSON.parse(rawOutput) as Partial<TranslationResult>;
-    const result: TranslationResult = {
-      kind: normalizeKind(parsed.kind, rawText),
-      translation: typeof parsed.translation === 'string' ? parsed.translation.trim() : '',
-      lemma: typeof parsed.lemma === 'string' ? parsed.lemma.trim() : '',
-      pos: typeof parsed.pos === 'string' ? parsed.pos.trim() : '',
-      note: typeof parsed.note === 'string' ? parsed.note.trim() : '',
-    };
-
-    if (!result.translation) {
-      return NextResponse.json({ error: 'Translation was empty. Try regenerating.' }, { status: 502 });
-    }
-
-    return NextResponse.json(result);
+    return NextResponse.json(await translateText(rawText));
   } catch (err) {
+    if (err instanceof TranslationError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
     const message = err instanceof Error ? err.message : 'Unexpected translation error.';
     return NextResponse.json({ error: message }, { status: 500 });
   }
