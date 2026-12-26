@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Lock, Mail } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
-type AuthMode = 'signin' | 'signup' | 'magic';
+type AuthMode = 'signin' | 'magic';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -27,21 +27,14 @@ export default function LoginPage() {
       if (mode === 'magic') {
         const { error: err } = await supabase.auth.signInWithOtp({
           email: email.trim(),
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
+            // Without this, an unknown email would get a new account.
+            shouldCreateUser: false,
+          },
         });
         if (err) throw err;
         setNotice('Check your inbox for your magic sign-in link.');
-        return;
-      }
-      if (mode === 'signup') {
-        const { data, error: err } = await supabase.auth.signUp({
-          email: email.trim(),
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
-        });
-        if (err) throw err;
-        if (data.session) { router.replace('/'); router.refresh(); }
-        else setNotice('Account created. Check your email to confirm, then sign in.');
         return;
       }
       const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -75,10 +68,10 @@ export default function LoginPage() {
 
         {/* Mode tabs */}
         <div
-          className="grid grid-cols-3 gap-1 p-1 text-xs font-medium"
+          className="grid grid-cols-2 gap-1 p-1 text-xs font-medium"
           style={{ background: 'var(--surface-subtle)' }}
         >
-          {(['signin', 'signup', 'magic'] as const).map((m) => (
+          {(['signin', 'magic'] as const).map((m) => (
             <button
               key={m}
               type="button"
@@ -90,7 +83,7 @@ export default function LoginPage() {
                 boxShadow: mode === m ? '0 1px 3px rgba(0,0,0,0.08)' : 'none',
               }}
             >
-              {m === 'signin' ? 'Sign in' : m === 'signup' ? 'Sign up' : 'Magic link'}
+              {m === 'signin' ? 'Sign in' : 'Magic link'}
             </button>
           ))}
         </div>
@@ -130,7 +123,7 @@ export default function LoginPage() {
                   type="password"
                   required
                   minLength={6}
-                  autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                  autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -145,9 +138,9 @@ export default function LoginPage() {
             <p
               className="border px-3.5 py-2.5 text-xs"
               style={{
-                background: 'color-mix(in srgb, var(--accent) 8%, var(--surface))',
-                borderColor: 'color-mix(in srgb, var(--accent) 25%, transparent)',
-                color: 'var(--accent)',
+                background: 'color-mix(in srgb, var(--again) 8%, var(--surface))',
+                borderColor: 'color-mix(in srgb, var(--again) 25%, transparent)',
+                color: 'var(--again)',
               }}
             >
               {error}
@@ -174,7 +167,7 @@ export default function LoginPage() {
             style={{ background: 'var(--accent)', color: 'var(--accent-fg)' }}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            {mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send magic link'}
+            {mode === 'signin' ? 'Sign in' : 'Send magic link'}
           </button>
         </form>
       </div>

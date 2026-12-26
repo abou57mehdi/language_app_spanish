@@ -18,7 +18,7 @@ Capture unknown Spanish words, phrases, and sentences while watching series, tra
 
 2. **Create a Supabase project**
    - In the Supabase Dashboard, open **SQL Editor** and run [`supabase/schema.sql`](supabase/schema.sql).
-   - Under **Authentication → Providers**, keep Email enabled (optionally disable new public signups after creating your account for personal-only use).
+   - Under **Authentication → Providers**, keep Email enabled and turn off new sign-ups. The app has no sign-up page, so create your account under **Authentication → Users → Add user**.
    - Under **Authentication → URL Configuration**, add your local (`http://localhost:3000/auth/callback`) and Vercel (`https://your-app.vercel.app/auth/callback`) redirect URLs.
 
 3. **Configure environment variables**
