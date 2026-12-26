@@ -21,6 +21,8 @@
     "src/lib/export.ts",
     "src/lib/grouping.ts",
     "src/lib/core.ts",
+    "src/lib/ai.ts",
+    "src/lib/topic-words.ts",
     "src/lib/core-words.ts",
     "src/lib/grammar-lessons.ts",
     "src/lib/grammar.ts",
@@ -28,6 +30,7 @@
     "src/lib/__tests__/core.test.ts",
     "src/lib/__tests__/library.test.ts",
     "src/lib/__tests__/core-words.test.ts",
+    "src/lib/__tests__/topic-words.test.ts",
     "src/lib/__tests__/grammar.test.ts",
     "src/lib/__tests__/translate.test.ts"
   ]

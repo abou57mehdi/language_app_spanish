@@ -22,6 +22,12 @@ export interface CoreWord {
   example: string;
   exampleMeaning: string;
   topic: string;
+  /** Suggested for a topic the learner chose, not from the built-in list. */
+  custom?: boolean;
+}
+
+export function withArticle(word: Pick<CoreWord, 'article' | 'text'>): string {
+  return word.article ? `${word.article} ${word.text}` : word.text;
 }
 
 export function parseCoreWords(topics: CoreTopic[]): CoreWord[] {
@@ -54,12 +60,16 @@ export function coreItemInput(word: CoreWord, known: boolean) {
     translation: word.translation,
     pos: word.pos,
     note: word.article
-      ? `${word.article} ${word.text} · ${word.exampleMeaning}`
+      ? `${withArticle(word)} · ${word.exampleMeaning}`
       : word.exampleMeaning,
     contextSentence: word.example,
     showId: null,
     episodeId: null,
-    tags: known ? [CORE_TAG, KNOWN_TAG] : [CORE_TAG],
+    tags: [
+      CORE_TAG,
+      ...(word.custom ? [`topic:${word.topic}`] : []),
+      ...(known ? [KNOWN_TAG] : []),
+    ],
     known,
   };
 }

@@ -142,3 +142,28 @@ alter table public.grammar_states enable row level security;
 drop policy if exists "grammar_states_owner_all" on public.grammar_states;
 create policy "grammar_states_owner_all" on public.grammar_states
   for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- 7. Topic words: AI suggestions for topics the learner picked. Refused ones
+-- stay here so they are not suggested again.
+create table if not exists public.topic_words (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  key text not null,
+  topic text not null,
+  word text not null check (char_length(trim(word)) > 0),
+  article text not null default '' check (article in ('', 'el', 'la', 'los', 'las')),
+  pos text not null default '',
+  translation text not null,
+  example text not null default '',
+  example_meaning text not null default '',
+  refused boolean not null default false,
+  created_at timestamptz not null default now(),
+  primary key (user_id, key)
+);
+
+alter table public.topic_words enable row level security;
+
+drop policy if exists "topic_words_owner_all" on public.topic_words;
+create policy "topic_words_owner_all" on public.topic_words
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.topic_words to authenticated;

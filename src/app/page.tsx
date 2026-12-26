@@ -393,7 +393,7 @@ export default function CapturePage() {
                     </p>
                   </div>
                   <span className="shrink-0 text-[11px] text-right" style={{ color: 'var(--muted-light)' }}>
-                    {showName ? `${showName}${epLabel ? ` · ${epLabel}` : ''}` : isLooseCoreItem(item) ? 'Core words' : 'Uncategorized'}
+                    {showName ? `${showName}${epLabel ? ` · ${epLabel}` : ''}` : isLooseCoreItem(item) ? 'Daily words' : 'Uncategorized'}
                   </span>
                 </li>
               );

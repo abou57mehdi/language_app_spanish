@@ -42,8 +42,8 @@ export function clearLocalGrammar(userId: string | null): void {
   }
 }
 
-/** True until the grammar_states part of supabase/schema.sql has been run. */
-export function isMissingGrammarTable(error: { code?: string } | null): boolean {
+/** True until the matching part of supabase/schema.sql has been run. */
+export function isMissingTable(error: { code?: string } | null): boolean {
   return error?.code === 'PGRST205' || error?.code === '42P01';
 }
 
