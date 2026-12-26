@@ -5,7 +5,7 @@ import {
   MAX_WAITING_REVIEWS,
   coreItemInput,
   getCoreProgress,
-  isLooseCoreItem,
+  getWordGroup,
   parseCoreWords,
 } from '../core';
 import { CORE_TOPICS } from '../core-words';
@@ -87,6 +87,6 @@ test('a known word counts as learned and comes back after a month', () => {
 });
 
 test('a core word moves to a show once it is seen in one', () => {
-  assert.equal(isLooseCoreItem(saved(0)), true);
-  assert.equal(isLooseCoreItem(saved(0, false, NOW, 'show')), false);
+  assert.equal(getWordGroup(saved(0)), 'core');
+  assert.equal(getWordGroup(saved(0, false, NOW, 'show')), null);
 });

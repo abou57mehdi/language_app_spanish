@@ -9,6 +9,7 @@ export const MAX_WAITING_REVIEWS = 30;
 
 const CORE_TAG = 'core';
 const KNOWN_TAG = 'known';
+const TOPIC_TAG_PREFIX = 'topic:';
 
 export interface CoreWord {
   /** Matches `normalized_text` of a saved item. */
@@ -66,8 +67,7 @@ export function coreItemInput(word: CoreWord, known: boolean) {
     showId: null,
     episodeId: null,
     tags: [
-      CORE_TAG,
-      ...(word.custom ? [`topic:${word.topic}`] : []),
+      word.custom ? `${TOPIC_TAG_PREFIX}${word.topic}` : CORE_TAG,
       ...(known ? [KNOWN_TAG] : []),
     ],
     known,
@@ -79,14 +79,27 @@ type TaggedItem = Pick<
   'tags' | 'show_id' | 'episode_id' | 'episodes_seen' | 'created_at'
 >;
 
-/** A core word that has not turned up in a show yet. */
-export function isLooseCoreItem(item: TaggedItem): boolean {
-  return (
-    item.tags.includes(CORE_TAG) &&
-    !item.show_id &&
-    !item.episode_id &&
-    item.episodes_seen.length === 0
-  );
+function isTopicItem(item: Pick<VocabItem, 'tags'>): boolean {
+  return item.tags.some((tag) => tag.startsWith(TOPIC_TAG_PREFIX));
+}
+
+/** Category words carried the core tag too at first; they are not daily words. */
+function isCoreItem(item: Pick<VocabItem, 'tags'>): boolean {
+  return item.tags.includes(CORE_TAG) && !isTopicItem(item);
+}
+
+export type WordGroup = 'core' | 'topic';
+
+export const WORD_GROUP_NAMES: Record<WordGroup, string> = {
+  core: 'Daily words',
+  topic: 'Categories',
+};
+
+/** Where a word belongs until it turns up in a show. */
+export function getWordGroup(item: TaggedItem): WordGroup | null {
+  if (item.show_id || item.episode_id || item.episodes_seen.length > 0) return null;
+  if (isTopicItem(item)) return 'topic';
+  return isCoreItem(item) ? 'core' : null;
 }
 
 /** Core words started today. Words marked as known do not use up the daily goal. */
@@ -94,7 +107,7 @@ export function coreItemsToday<T extends TaggedItem>(items: T[], now: Date = new
   const today = now.toDateString();
   return items.filter(
     (item) =>
-      item.tags.includes(CORE_TAG) &&
+      isCoreItem(item) &&
       !item.tags.includes(KNOWN_TAG) &&
       new Date(item.created_at).toDateString() === today,
   );

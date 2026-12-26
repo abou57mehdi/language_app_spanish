@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   Briefcase,
@@ -26,7 +26,8 @@ import { AppShell } from '@/components/AppShell';
 import { ActionBar, TopBar } from '@/components/StepLayout';
 import { useTopicWords } from '@/components/useTopicWords';
 import { useVocab } from '@/components/VocabProvider';
-import { parseCoreWords, withArticle, type CoreWord } from '@/lib/core';
+import { WordCard } from '@/components/WordCard';
+import { coreItemInput, parseCoreWords, withArticle, type CoreWord } from '@/lib/core';
 import { CORE_TOPICS } from '@/lib/core-words';
 import { freshSuggestions, MAX_EXCLUDED, TOPICS, type Topic } from '@/lib/topic-words';
 
@@ -59,7 +60,7 @@ export default function TopicWordsPage() {
 }
 
 function TopicWords() {
-  const { userId, items } = useVocab();
+  const { userId, items, saveItem } = useVocab();
   const { words: earlier, ready, problem, add } = useTopicWords(userId);
 
   const [topic, setTopic] = useState<Topic | null>(null);
@@ -67,7 +68,20 @@ function TopicWords() {
   const [error, setError] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<CoreWord[] | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
-  const [addedCount, setAddedCount] = useState<number | null>(null);
+  const [learning, setLearning] = useState(false);
+
+  const savedKeys = useMemo(() => new Set(items.map((item) => item.normalized_text)), [items]);
+  const wordsIn = (name: Topic) => earlier.filter((word) => word.topic === name && !word.refused);
+  const leftIn = (name: Topic) => wordsIn(name).filter((word) => !savedKeys.has(word.key));
+
+  /** Words already added come first; new ones are only fetched when none are left. */
+  const open = (name: Topic) => {
+    if (leftIn(name).length === 0) return void ask(name);
+    setTopic(name);
+    setError(null);
+    setLearning(true);
+    window.scrollTo(0, 0);
+  };
 
   const ask = async (wanted: Topic) => {
     if (busy) return;
@@ -88,7 +102,7 @@ function TopicWords() {
       if (!res.ok || !data.words) throw new Error(data.error ?? 'Could not get words. Try again.');
       const taken = new Set([
         ...CORE_KEYS,
-        ...items.map((item) => item.normalized_text),
+        ...savedKeys,
         ...earlier.map((word) => word.key),
       ]);
       const fresh = freshSuggestions(data.words, taken);
@@ -112,11 +126,26 @@ function TopicWords() {
     setError(null);
     try {
       await add(suggestions.map((word) => ({ ...word, refused: false })));
-      setAddedCount(suggestions.length);
       setSuggestions(null);
+      setLearning(true);
       window.scrollTo(0, 0);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the words. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const learn = async (word: CoreWord, known: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      // The next word appears by itself once this one is in the library.
+      await saveItem(coreItemInput(word, known));
+      window.scrollTo(0, 0);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not save the word. Try again.');
     } finally {
       setBusy(false);
     }
@@ -128,28 +157,7 @@ function TopicWords() {
     </p>
   );
 
-  // 1. Saved
-  if (addedCount !== null) {
-    return (
-      <section className="card-3d p-6 text-center space-y-4">
-        <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto" aria-hidden="true" />
-        <h1 className="text-xl font-black">
-          {addedCount} {addedCount === 1 ? 'word' : 'words'} added
-        </h1>
-        <p>You will learn them one by one, five a day.</p>
-        <div className="flex flex-wrap justify-center gap-2 pt-1">
-          <button type="button" onClick={() => setAddedCount(null)} className="btn-secondary">
-            Categories
-          </button>
-          <Link href="/words" className="btn-primary">
-            Daily words
-          </Link>
-        </div>
-      </section>
-    );
-  }
-
-  // 2. What is in it
+  // 1. What is in it
   if (suggestions && topic) {
     const pageCount = Math.ceil(suggestions.length / PAGE_SIZE);
     const visible = suggestions.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE);
@@ -194,6 +202,45 @@ function TopicWords() {
     );
   }
 
+  // 2. Learn them, at the learner's own pace
+  if (learning && topic) {
+    const total = wordsIn(topic).length;
+    const left = leftIn(topic);
+    if (left.length > 0) {
+      return (
+        <>
+          <TopBar exitHref="/" label={topic} value={total - left.length} max={total} />
+          {errorNote}
+          <WordCard word={left[0]} busy={busy} onSave={(known) => void learn(left[0], known)} />
+        </>
+      );
+    }
+    return (
+      <section className="card-3d p-6 text-center space-y-4">
+        <CheckCircle2 className="h-10 w-10 text-emerald-500 mx-auto" aria-hidden="true" />
+        <h1 className="text-xl font-black first-letter:uppercase">{topic} done</h1>
+        <p>You went through all {total} words. They will come back in your reviews.</p>
+        {errorNote}
+        <div className="flex flex-wrap justify-center gap-2 pt-1">
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setError(null);
+              setLearning(false);
+            }}
+            className="btn-secondary"
+          >
+            Categories
+          </button>
+          <button type="button" disabled={busy} onClick={() => void ask(topic)} className="btn-primary">
+            {busy ? 'Loading…' : 'More words'}
+          </button>
+        </div>
+      </section>
+    );
+  }
+
   // 3. Categories
   return (
     <section className="space-y-3 pb-4">
@@ -215,6 +262,7 @@ function TopicWords() {
           <div className="grid grid-cols-3 gap-2.5">
             {TOPICS.map((name) => {
               const loading = busy && topic === name;
+              const left = leftIn(name).length;
               const Icon = loading ? Loader2 : ICONS[name];
               return (
                 <button
@@ -222,7 +270,7 @@ function TopicWords() {
                   type="button"
                   disabled={busy || !ready}
                   aria-busy={loading}
-                  onClick={() => void ask(name)}
+                  onClick={() => open(name)}
                   className={`card-3d flex cursor-pointer flex-col items-center gap-2 px-1 py-4 text-xs font-extrabold hover:border-[var(--border-strong)] ${
                     busy && !loading ? 'opacity-40' : ''
                   }`}
@@ -232,6 +280,9 @@ function TopicWords() {
                     aria-hidden="true"
                   />
                   <span className="first-letter:uppercase">{loading ? 'Loading…' : name}</span>
+                  {left > 0 && (
+                    <span className="font-normal text-[var(--muted)]">{left} to learn</span>
+                  )}
                 </button>
               );
             })}

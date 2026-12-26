@@ -4,17 +4,10 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Layers } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
-import { SpeakButton } from '@/components/SpeakButton';
-import { ActionBar, TopBar } from '@/components/StepLayout';
-import { useTopicWords } from '@/components/useTopicWords';
+import { TopBar } from '@/components/StepLayout';
 import { useVocab } from '@/components/VocabProvider';
-import {
-  CORE_DAILY_GOAL,
-  coreItemInput,
-  getCoreProgress,
-  parseCoreWords,
-  withArticle,
-} from '@/lib/core';
+import { WordCard } from '@/components/WordCard';
+import { CORE_DAILY_GOAL, coreItemInput, getCoreProgress, parseCoreWords } from '@/lib/core';
 import { CORE_TOPICS } from '@/lib/core-words';
 
 const CORE_WORDS = parseCoreWords(CORE_TOPICS);
@@ -28,20 +21,14 @@ export default function CoreWordsPage() {
 }
 
 function CoreWords() {
-  const { userId, items, reviewStateMap, saveItem } = useVocab();
-  const { words: topicWords, ready } = useTopicWords(userId);
+  const { items, reviewStateMap, saveItem } = useVocab();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [skipPause, setSkipPause] = useState(false);
 
-  // The learner's own topics come before the built-in list.
-  const words = useMemo(
-    () => [...topicWords.filter((word) => !word.refused), ...CORE_WORDS],
-    [topicWords],
-  );
   const progress = useMemo(
-    () => getCoreProgress(words, items, reviewStateMap),
-    [items, reviewStateMap, words],
+    () => getCoreProgress(CORE_WORDS, items, reviewStateMap),
+    [items, reviewStateMap],
   );
   const word = progress.next;
 
@@ -60,9 +47,6 @@ function CoreWords() {
     }
   };
 
-  // Otherwise a core word would flash up before the topic words arrive.
-  if (!ready) return null;
-
   if (progress.goalReached || !word) {
     return (
       <section className="card-3d p-6 text-center space-y-4">
@@ -79,7 +63,7 @@ function CoreWords() {
           </ul>
         )}
         <p className="text-sm text-[var(--muted)]">
-          {progress.covered} of {words.length} words so far
+          {progress.covered} of {CORE_WORDS.length} words so far
         </p>
         <div className="flex flex-wrap justify-center gap-2 pt-1">
           <Link href="/" className="btn-secondary">
@@ -89,11 +73,6 @@ function CoreWords() {
             Practise now
           </Link>
         </div>
-        {!word && (
-          <Link href="/words/topic" className="block text-sm font-bold underline">
-            Get words on a topic
-          </Link>
-        )}
       </section>
     );
   }
@@ -131,40 +110,7 @@ function CoreWords() {
           {error}
         </p>
       )}
-      <section key={word.key} className="card-3d flashcard-face p-5 space-y-5">
-        <p className="text-xs font-bold text-[var(--muted)]">{word.topic}</p>
-        <div className="space-y-1 text-center">
-          <div className="flex items-center justify-center gap-3">
-            <h1 lang="es" className="text-[32px] leading-tight font-black">
-              {withArticle(word)}
-            </h1>
-            <SpeakButton text={withArticle(word)} />
-          </div>
-          <p className="text-lg">{word.translation}</p>
-        </div>
-        <div className="flex items-center gap-3 bg-[var(--surface-subtle)] px-3 py-2">
-          <SpeakButton text={word.example} />
-          <div className="min-w-0">
-            <p lang="es" className="font-black leading-snug">
-              {word.example}
-            </p>
-            <p className="text-sm text-[var(--muted)]">{word.exampleMeaning}</p>
-          </div>
-        </div>
-      </section>
-      <ActionBar>
-        <button type="button" disabled={busy} onClick={() => void save(true)} className="btn-secondary">
-          I know this
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void save(false)}
-          className="btn-primary flex-1"
-        >
-          Learn it
-        </button>
-      </ActionBar>
+      <WordCard word={word} busy={busy} onSave={(known) => void save(known)} />
     </>
   );
 }

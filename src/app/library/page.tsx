@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Edit3, FolderPlus, Loader2, Play, Plus, Search, Trash2, X } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useVocab } from '@/components/VocabProvider';
-import { isLooseCoreItem } from '@/lib/core';
+import { getWordGroup, WORD_GROUP_NAMES, type WordGroup } from '@/lib/core';
 import { isDue } from '@/lib/sm2';
 import { getLearnedStatus } from '@/lib/text';
 import { groupLibraryItems, paginateLibraryGroups } from '@/lib/grouping';
@@ -14,8 +14,9 @@ import type { ItemKind, LearnedStatus, VocabItem } from '@/types/vocab';
 
 type StatusFilter = 'all' | 'due' | LearnedStatus;
 const LIBRARY_PAGE_SIZE = 24;
-/** Daily words are listed like a show of their own. */
-const CORE_GROUP_ID = 'core';
+/** Daily words and category words are each listed like a show of their own. */
+const WORD_GROUPS = Object.keys(WORD_GROUP_NAMES) as WordGroup[];
+const isWordGroup = (id: string) => WORD_GROUPS.includes(id as WordGroup);
 
 export default function LibraryPage() {
   const {
@@ -64,7 +65,7 @@ export default function LibraryPage() {
     const now = new Date();
     // Resolved once per filter run; the previous version rebuilt this Set for
     // every item considered.
-    const showEpisodeIds = !['all', 'uncategorized', CORE_GROUP_ID].includes(showFilter)
+    const showEpisodeIds = !['all', 'uncategorized', ...WORD_GROUPS].includes(showFilter)
       ? new Set(episodes.filter((e) => e.show_id === showFilter).map((e) => e.id))
       : null;
     return items.filter((item) => {
@@ -73,9 +74,9 @@ export default function LibraryPage() {
         const matchesShow = item.show_id === showFilter || item.episodes_seen.some((epId) => showEpisodeIds.has(epId));
         if (!matchesShow) return false;
       } else if (showFilter === 'uncategorized') {
-        if (item.show_id !== null || isLooseCoreItem(item)) return false;
-      } else if (showFilter === CORE_GROUP_ID) {
-        if (!isLooseCoreItem(item)) return false;
+        if (item.show_id !== null || getWordGroup(item)) return false;
+      } else if (isWordGroup(showFilter)) {
+        if (getWordGroup(item) !== showFilter) return false;
       }
       if (statusFilter !== 'all') {
         const state = reviewStateMap.get(item.id);
@@ -93,13 +94,14 @@ export default function LibraryPage() {
   const groupedByShow = useMemo(
     () => {
       const groups = groupLibraryItems({ shows, episodes, items: filteredItems, showFilter });
-      const coreItems = filteredItems.filter(isLooseCoreItem);
-      if (coreItems.length > 0) {
+      for (const id of WORD_GROUPS) {
+        const groupItems = filteredItems.filter((item) => getWordGroup(item) === id);
+        if (groupItems.length === 0) continue;
         groups.push({
-          show: { id: CORE_GROUP_ID, user_id: '', name: 'Daily words', created_at: '' },
+          show: { id, user_id: '', name: WORD_GROUP_NAMES[id], created_at: '' },
           episodeGroups: [],
-          noEpisodeItems: coreItems,
-          totalShowCount: coreItems.length,
+          noEpisodeItems: groupItems,
+          totalShowCount: groupItems.length,
         });
       }
       return groups;
@@ -107,7 +109,7 @@ export default function LibraryPage() {
     [episodes, filteredItems, showFilter, shows],
   );
 
-  const uncategorizedItems = useMemo(() => showFilter === 'all' || showFilter === 'uncategorized' ? filteredItems.filter((i) => !i.show_id && !i.episode_id && i.episodes_seen.length === 0 && !isLooseCoreItem(i)) : [], [filteredItems, showFilter]);
+  const uncategorizedItems = useMemo(() => showFilter === 'all' || showFilter === 'uncategorized' ? filteredItems.filter((i) => !i.show_id && !i.episode_id && i.episodes_seen.length === 0 && !getWordGroup(i)) : [], [filteredItems, showFilter]);
 
   const { groups: visibleGroups, uncategorizedItems: visibleUncategorizedItems, totalCards, pageCount, page } = useMemo(
     () => paginateLibraryGroups(groupedByShow, uncategorizedItems, requestedPage, LIBRARY_PAGE_SIZE),
@@ -245,7 +247,7 @@ export default function LibraryPage() {
           <select value={showFilter} onChange={(e) => { setShowFilter(e.target.value); setRequestedPage(1); }} className="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
             <option value="all">Show</option>
             {shows.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
-            <option value={CORE_GROUP_ID}>Daily words</option>
+            {WORD_GROUPS.map((id) => (<option key={id} value={id}>{WORD_GROUP_NAMES[id]}</option>))}
             <option value="uncategorized">No show</option>
           </select>
           <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as StatusFilter); setRequestedPage(1); }} className="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
@@ -301,7 +303,7 @@ export default function LibraryPage() {
                 })}
                 {noEpisodeItems.length > 0 && (
                   <div className="p-3.5 space-y-2">
-                    {show.id !== CORE_GROUP_ID && (
+                    {!isWordGroup(show.id) && (
                       <span className="text-xs font-semibold text-[var(--muted)]">General — {totalGeneralCount}</span>
                     )}
                     <ItemList items={noEpisodeItems} reviewStateMap={reviewStateMap} onSelect={setEditingItem} />

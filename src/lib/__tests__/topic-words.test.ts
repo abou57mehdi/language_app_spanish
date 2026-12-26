@@ -1,6 +1,6 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { coreItemInput, coreItemsToday } from '../core';
+import { coreItemInput, coreItemsToday, getWordGroup } from '../core';
 import { SUGGESTION_COUNT, freshSuggestions, parseSuggestions, suggestTopicWords } from '../topic-words';
 
 const entry = (word: string, extra: object = {}) => ({
@@ -51,10 +51,13 @@ test('the request names the topic and the words to avoid', async () => {
   assert.match(prompt, /\["balón","partido"\]/);
 });
 
-test('a topic word counts towards the day, whatever its topic is called', () => {
+test('category words are separate from the daily words, older ones too', () => {
   const [word] = parseSuggestions({ words: [entry('gol')] }, 'known');
-  const input = coreItemInput(word, false);
-  assert.deepEqual(input.tags, ['core', 'topic:known']);
-  const item = { tags: input.tags, show_id: null, episode_id: null, episodes_seen: [], created_at: new Date().toISOString() };
-  assert.equal(coreItemsToday([item]).length, 1);
+  const { tags } = coreItemInput(word, false);
+  assert.deepEqual(tags, ['topic:known']);
+  for (const itemTags of [tags, ['core', 'topic:football']]) {
+    const item = { tags: itemTags, show_id: null, episode_id: null, episodes_seen: [], created_at: new Date().toISOString() };
+    assert.equal(coreItemsToday([item]).length, 0);
+    assert.equal(getWordGroup(item), 'topic');
+  }
 });

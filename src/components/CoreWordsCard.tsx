@@ -18,12 +18,6 @@ export function CoreWordsCard() {
         <p className="text-sm text-[var(--muted)]">
           {done ? 'Done for today' : `${count} of ${CORE_DAILY_GOAL} new words today`}
         </p>
-        <Link
-          href="/words/topic"
-          className="inline-block pt-1 text-xs font-bold text-[var(--accent-text)] underline"
-        >
-          Words on a topic
-        </Link>
       </div>
       {done ? (
         <Link href="/words" aria-label="See today's words" className="btn-secondary shrink-0">
