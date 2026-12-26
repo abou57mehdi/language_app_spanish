@@ -32,10 +32,13 @@ export function AppShell({
   children,
   hideSessionBar = false,
   wide = false,
+  focus = false,
 }: {
   children: React.ReactNode;
   hideSessionBar?: boolean;
   wide?: boolean;
+  /** Hides the mobile tab bar so a step-by-step screen gets the full height. */
+  focus?: boolean;
 }) {
   const pathname = usePathname();
   const { loading, error, dueCount, refresh } = useVocab();
@@ -43,7 +46,7 @@ export function AppShell({
   const mainWidth = wide ? 'max-w-6xl' : 'max-w-2xl';
 
   return (
-    <div className="min-h-dvh flex flex-col pb-20 md:pb-0">
+    <div className={`min-h-dvh flex flex-col md:pb-0 ${focus ? '' : 'pb-20'}`}>
       {/* Header */}
       <header
         className="sticky top-0 z-30 border-b"
@@ -101,7 +104,9 @@ export function AppShell({
       </header>
 
       {/* Main */}
-      <main className={`flex-1 mx-auto w-full ${mainWidth} px-5 pt-5 pb-4 space-y-4`}>
+      <main className={`flex-1 mx-auto w-full ${mainWidth} px-5 space-y-4 ${
+          focus ? 'flex flex-col pt-3 md:pt-5' : 'pt-5 pb-4'
+        }`}>
         {!hideSessionBar && <SessionBar />}
 
         {error && (
@@ -152,7 +157,7 @@ export function AppShell({
 
       {/* Mobile bottom nav */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t"
+        className={`md:hidden fixed bottom-0 inset-x-0 z-30 border-t ${focus ? 'hidden' : ''}`}
         style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
       >
         <div className="grid grid-cols-5 h-16">

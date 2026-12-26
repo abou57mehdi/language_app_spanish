@@ -1,6 +1,6 @@
 import { applySm2, createInitialReviewState, isDue } from './sm2';
 import { isAnswerCorrect } from './text';
-import type { GrammarExercise, GrammarLesson } from './grammar-lessons';
+import type { GrammarExample, GrammarExercise, GrammarLesson } from './grammar-lessons';
 import type { ReviewRating, ReviewState, VocabItem } from '@/types/vocab';
 
 export const SESSION_SIZE = 8;
@@ -112,6 +112,44 @@ export function mergeGrammarStates(
   return { states: [...byId.values()], toPush };
 }
 
+/** Above either limit a card is split, so a page never outgrows a phone screen. */
+const MAX_BODY_CHARS = 130;
+const MAX_EXAMPLES_WITH_BODY = 3;
+/** Longer saved sentences are skipped as examples. */
+const MAX_LIBRARY_CHARS = 80;
+
+export interface LessonPage {
+  title: string;
+  /** One short paragraph per sentence. */
+  paragraphs: string[];
+  examples: GrammarExample[];
+}
+
+/** Turns lesson cards into screen-sized pages: explanation first, then examples. */
+export function buildLessonPages(
+  lesson: GrammarLesson,
+  libraryExamples: GrammarExample[] = [],
+): LessonPage[] {
+  const pages = lesson.cards.flatMap(({ title, body, examples }): LessonPage[] => {
+    const paragraphs = body.replace(/([.?!]) +(?=[A-Z])/g, '$1\n').split('\n');
+    if (body.length <= MAX_BODY_CHARS && examples.length <= MAX_EXAMPLES_WITH_BODY) {
+      return [{ title, paragraphs, examples }];
+    }
+    return [
+      { title, paragraphs, examples: examples.slice(0, 1) },
+      { title, paragraphs: [], examples },
+    ];
+  });
+  if (libraryExamples.length > 0) {
+    pages.push({
+      title: 'Spot it in your own library',
+      paragraphs: ['You saved these yourself.'],
+      examples: libraryExamples,
+    });
+  }
+  return pages;
+}
+
 /** The learner's own saved text containing one of the lesson's forms. */
 export function findLibraryExamples(
   lesson: GrammarLesson,
@@ -129,6 +167,7 @@ export function findLibraryExamples(
       ...(context ? [{ es: context, en: '' }] : []),
     ];
     const match = candidates.find(({ es }) =>
+      es.length <= MAX_LIBRARY_CHARS &&
       (es.toLowerCase().normalize('NFC').match(/\p{L}+/gu) ?? []).some((w) => words.has(w)),
     );
     if (match) found.set(match.es.toLowerCase(), match);

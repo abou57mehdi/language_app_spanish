@@ -4,6 +4,7 @@ import { GRAMMAR_LESSONS } from '../grammar-lessons';
 import {
   SESSION_SIZE,
   buildGrammarSession,
+  buildLessonPages,
   checkGrammarAnswer,
   findLibraryExamples,
   getLessonStatus,
@@ -51,6 +52,21 @@ test('every lesson fills a first session and a review session', () => {
       assert.equal(new Set(session.map((e) => e.id)).size, SESSION_SIZE);
       assert.equal(session.filter((e) => !e.options).length, isReview ? 4 : 2);
     }
+  }
+});
+
+test('long cards are split into pages without losing content', () => {
+  for (const lesson of GRAMMAR_LESSONS) {
+    const pages = buildLessonPages(lesson);
+    for (const card of lesson.cards) {
+      const own = pages.filter((p) => p.title === card.title);
+      assert.equal(own.flatMap((p) => p.paragraphs).join(' '), card.body);
+      assert.deepEqual(own.at(-1)!.examples, card.examples);
+    }
+    for (const p of pages) {
+      assert.ok(p.examples.length <= (p.paragraphs.length ? 3 : 5), `${lesson.id}: ${p.title}`);
+    }
+    assert.equal(buildLessonPages(lesson, [{ es: 'x', en: '' }]).length, pages.length + 1);
   }
 });
 

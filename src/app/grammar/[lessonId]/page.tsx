@@ -10,6 +10,7 @@ import { useGrammarProgress } from '@/components/useGrammarProgress';
 import { useVocab } from '@/components/VocabProvider';
 import {
   buildGrammarSession,
+  buildLessonPages,
   checkGrammarAnswer,
   findLibraryExamples,
   rateGrammarSession,
@@ -40,7 +41,7 @@ function Highlighted({ text }: { text: string }) {
 
 function ExampleRow({ es, en }: { es: string; en: string }) {
   return (
-    <li className="flex items-center gap-3 rounded-xl bg-[var(--surface-subtle)] px-3 py-2.5">
+    <li className="flex items-center gap-3 rounded-xl bg-[var(--surface-subtle)] px-3 py-2">
       <SpeakButton text={es.replaceAll('**', '').replaceAll(' / ', ', ')} />
       <div className="min-w-0">
         <div lang="es" className="text-lg font-black leading-snug">
@@ -57,7 +58,7 @@ export default function LessonPage() {
   const lesson = getLesson(lessonId);
 
   return (
-    <AppShell hideSessionBar>
+    <AppShell hideSessionBar focus>
       {lesson ? (
         <Lesson key={lesson.id} lesson={lesson} />
       ) : (
@@ -78,7 +79,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
   const accentSensitive = settings?.accent_sensitive ?? false;
   const isReview = stateMap.has(lesson.id);
 
-  const [cardIndex, setCardIndex] = useState(0);
+  const [pageIndex, setPageIndex] = useState(0);
   const [queue, setQueue] = useState<GrammarExercise[] | null>(null);
   const [answered, setAnswered] = useState<Record<string, boolean>>({});
   const [total, setTotal] = useState(0);
@@ -90,10 +91,15 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
   } | null>(null);
   const [saved, setSaved] = useState<GrammarState | null>(null);
 
-  const libraryExamples = useMemo(
-    () => findLibraryExamples(lesson, items),
+  const pages = useMemo(
+    () => buildLessonPages(lesson, findLibraryExamples(lesson, items)),
     [items, lesson],
   );
+
+  const goToPage = (index: number) => {
+    setPageIndex(index);
+    window.scrollTo(0, 0);
+  };
 
   const startExercises = () => {
     const session = buildGrammarSession(lesson, isReview);
@@ -103,6 +109,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
     setTyped('');
     setFeedback(null);
     setSaved(null);
+    window.scrollTo(0, 0);
   };
 
   const exercise = queue?.[0];
@@ -126,6 +133,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
     setQueue(nextQueue);
     setTyped('');
     setFeedback(null);
+    window.scrollTo(0, 0);
     if (nextQueue.length === 0) {
       void recordLesson(lesson.id, rateGrammarSession(correctCount, total)).then(setSaved);
     }
@@ -133,60 +141,51 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
 
   // 1. Explanation cards
   if (!queue) {
-    const card = lesson.cards[cardIndex];
-    const isLast = cardIndex === lesson.cards.length - 1;
+    const page = pages[Math.min(pageIndex, pages.length - 1)];
+    const isLast = pageIndex >= pages.length - 1;
     return (
       <>
-        <TopBar label={lesson.title} value={cardIndex + 1} max={lesson.cards.length} />
-        <section className="card-3d flashcard-face p-6 space-y-4">
-          <h1 className="text-xl font-black">{card.title}</h1>
-          <p className="text-[var(--text-secondary)]">{card.body}</p>
+        <TopBar label={lesson.title} value={pageIndex + 1} max={pages.length} />
+        <section className="card-3d flashcard-face p-5 space-y-4">
+          <h1 className="text-xl font-black leading-tight">{page.title}</h1>
+          {page.paragraphs.length > 0 && (
+            <div className="space-y-2 text-[var(--text-secondary)]">
+              {page.paragraphs.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+          )}
           <ul className="space-y-2">
-            {card.examples.map((example) => (
+            {page.examples.map((example) => (
               <ExampleRow key={example.es} {...example} />
             ))}
           </ul>
-          {isLast && libraryExamples.length > 0 && (
-            <div className="space-y-2">
-              <h2 className="text-xs font-extrabold text-[var(--muted)]">
-                Spot it in your own library
-              </h2>
-              <ul className="space-y-2">
-                {libraryExamples.map((example) => (
-                  <ExampleRow key={example.es} {...example} />
-                ))}
-              </ul>
-            </div>
-          )}
-          <div className="flex gap-2 pt-1">
-            {cardIndex > 0 && (
-              <button
-                type="button"
-                onClick={() => setCardIndex(cardIndex - 1)}
-                className="btn-secondary"
-              >
-                Back
-              </button>
-            )}
-            <button
-              type="button"
-              disabled={isLast && !ready}
-              onClick={() => (isLast ? startExercises() : setCardIndex(cardIndex + 1))}
-              className="btn-primary flex-1"
-            >
-              {isLast ? 'Practise' : 'Next'}
-            </button>
-          </div>
-          {isReview && !isLast && (
-            <button
-              type="button"
-              onClick={startExercises}
-              className="w-full text-sm font-bold text-[var(--muted)] underline cursor-pointer"
-            >
-              Skip to practice
-            </button>
-          )}
         </section>
+        <ActionBar>
+          {pageIndex > 0 ? (
+            <button
+              type="button"
+              onClick={() => goToPage(pageIndex - 1)}
+              className="btn-secondary"
+            >
+              Back
+            </button>
+          ) : (
+            isReview && (
+              <button type="button" onClick={startExercises} className="btn-secondary">
+                Skip
+              </button>
+            )
+          )}
+          <button
+            type="button"
+            disabled={isLast && !ready}
+            onClick={() => (isLast ? startExercises() : goToPage(pageIndex + 1))}
+            className="btn-primary flex-1"
+          >
+            {isLast ? 'Practise' : 'Next'}
+          </button>
+        </ActionBar>
       </>
     );
   }
@@ -215,7 +214,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
             type="button"
             onClick={() => {
               setQueue(null);
-              setCardIndex(0);
+              goToPage(0);
             }}
             className="btn-secondary"
           >
@@ -235,7 +234,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
   return (
     <>
       <TopBar label={lesson.title} value={total - queue.length} max={total} />
-      <section className="card-3d flashcard-face p-6 space-y-5">
+      <section className="card-3d flashcard-face p-5 space-y-4">
         <div className="space-y-1.5 py-2 text-center">
           <p className="text-sm text-[var(--muted)]">{exercise.en}</p>
           <p lang="es" className="text-2xl font-black leading-snug">
@@ -303,7 +302,6 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
         )}
 
         {feedback && (
-          <div className="space-y-4">
             <div
               role="status"
               className={`flex items-start gap-2.5 rounded-xl px-3 py-3 text-sm ${
@@ -333,13 +331,25 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
               </div>
               <SpeakButton text={fullSentence} />
             </div>
-            <button type="button" autoFocus onClick={next} className="btn-primary w-full">
-              Continue
-            </button>
-          </div>
         )}
       </section>
+      {feedback && (
+        <ActionBar>
+          <button type="button" autoFocus onClick={next} className="btn-primary flex-1">
+            Continue
+          </button>
+        </ActionBar>
+      )}
     </>
+  );
+}
+
+/** Stays at the bottom of the screen on phones, right under the card on desktop. */
+function ActionBar({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="sticky bottom-0 z-10 mt-auto flex gap-2 bg-[var(--bg)] pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] md:static md:mt-0">
+      {children}
+    </div>
   );
 }
 
@@ -348,9 +358,14 @@ function TopBar({ label, value, max }: { label: string; value: number; max: numb
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs text-[var(--muted)]">
         <span className="font-bold">{label}</span>
-        <Link href="/grammar" className="underline hover:text-[var(--text)]">
-          Exit
-        </Link>
+        <span className="flex items-center gap-4">
+          <span className="font-bold">
+            {value} / {max}
+          </span>
+          <Link href="/grammar" className="py-1 underline hover:text-[var(--text)]">
+            Exit
+          </Link>
+        </span>
       </div>
       <div
         className="progress-3d"
