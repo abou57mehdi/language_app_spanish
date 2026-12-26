@@ -8,7 +8,7 @@
 
 // Bump the version whenever the precached page changes: navigations are
 // network-first, so a cached offline page is only replaced on activate.
-const CACHE = 'palabras-v2';
+const CACHE = 'palabras-v3';
 const OFFLINE_URL = '/offline.html';
 // The offline page is self-contained (inline styles and logo), so it is the only
 // file that has to be precached.

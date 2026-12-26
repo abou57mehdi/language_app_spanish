@@ -58,7 +58,7 @@ export function AppShell({
         <div className="mx-auto max-w-6xl px-5 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 group">
             <Image
-              src="/foreign-language.png"
+              src="/logo.png"
               alt=""
               width={28}
               height={28}

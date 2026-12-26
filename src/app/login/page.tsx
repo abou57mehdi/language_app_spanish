@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { BookOpen, Loader2, Lock, Mail } from 'lucide-react';
+import { Loader2, Lock, Mail } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 type AuthMode = 'signin' | 'signup' | 'magic';
@@ -65,12 +66,7 @@ export default function LoginPage() {
       >
         {/* Logo */}
         <div className="flex items-center gap-3">
-          <div
-            className="h-10 w-10 rounded-xl flex items-center justify-center"
-            style={{ background: 'var(--accent)', color: '#fff' }}
-          >
-            <BookOpen className="h-5 w-5" />
-          </div>
+          <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
           <div>
             <h1 className="text-lg font-bold tracking-tight" style={{ color: 'var(--text)' }}>Palabras</h1>
             <p className="text-xs" style={{ color: 'var(--muted)' }}>Spanish Vocab · Synced</p>
