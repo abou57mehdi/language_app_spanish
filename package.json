@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsc -p tsconfig.test.json && node --test .tmp-test/lib/__tests__/core.test.js .tmp-test/lib/__tests__/library.test.js .tmp-test/lib/__tests__/grammar.test.js .tmp-test/lib/__tests__/translate.test.js"
+    "test": "tsc -p tsconfig.test.json && node --test .tmp-test/lib/__tests__/core.test.js .tmp-test/lib/__tests__/library.test.js .tmp-test/lib/__tests__/core-words.test.js .tmp-test/lib/__tests__/grammar.test.js .tmp-test/lib/__tests__/translate.test.js"
   },
   "dependencies": {
     "@supabase/ssr": "^0.6.1",

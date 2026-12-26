@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Edit3, FolderPlus, Loader2, Play, Plus, Search, Trash2, X } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
 import { useVocab } from '@/components/VocabProvider';
+import { isLooseCoreItem } from '@/lib/core';
 import { isDue } from '@/lib/sm2';
 import { getLearnedStatus } from '@/lib/text';
 import { groupLibraryItems, paginateLibraryGroups } from '@/lib/grouping';
@@ -13,6 +14,8 @@ import type { ItemKind, LearnedStatus, VocabItem } from '@/types/vocab';
 
 type StatusFilter = 'all' | 'due' | LearnedStatus;
 const LIBRARY_PAGE_SIZE = 24;
+/** Core words are listed like a show of their own. */
+const CORE_GROUP_ID = 'core';
 
 export default function LibraryPage() {
   const {
@@ -61,7 +64,7 @@ export default function LibraryPage() {
     const now = new Date();
     // Resolved once per filter run; the previous version rebuilt this Set for
     // every item considered.
-    const showEpisodeIds = showFilter !== 'all' && showFilter !== 'uncategorized'
+    const showEpisodeIds = !['all', 'uncategorized', CORE_GROUP_ID].includes(showFilter)
       ? new Set(episodes.filter((e) => e.show_id === showFilter).map((e) => e.id))
       : null;
     return items.filter((item) => {
@@ -70,7 +73,9 @@ export default function LibraryPage() {
         const matchesShow = item.show_id === showFilter || item.episodes_seen.some((epId) => showEpisodeIds.has(epId));
         if (!matchesShow) return false;
       } else if (showFilter === 'uncategorized') {
-        if (item.show_id !== null) return false;
+        if (item.show_id !== null || isLooseCoreItem(item)) return false;
+      } else if (showFilter === CORE_GROUP_ID) {
+        if (!isLooseCoreItem(item)) return false;
       }
       if (statusFilter !== 'all') {
         const state = reviewStateMap.get(item.id);
@@ -86,11 +91,23 @@ export default function LibraryPage() {
   }, [deferredQuery, episodes, items, reviewStateMap, searchIndex, showFilter, statusFilter, typeFilter]);
 
   const groupedByShow = useMemo(
-    () => groupLibraryItems({ shows, episodes, items: filteredItems, showFilter }),
+    () => {
+      const groups = groupLibraryItems({ shows, episodes, items: filteredItems, showFilter });
+      const coreItems = filteredItems.filter(isLooseCoreItem);
+      if (coreItems.length > 0) {
+        groups.push({
+          show: { id: CORE_GROUP_ID, user_id: '', name: 'Core words', created_at: '' },
+          episodeGroups: [],
+          noEpisodeItems: coreItems,
+          totalShowCount: coreItems.length,
+        });
+      }
+      return groups;
+    },
     [episodes, filteredItems, showFilter, shows],
   );
 
-  const uncategorizedItems = useMemo(() => showFilter === 'all' || showFilter === 'uncategorized' ? filteredItems.filter((i) => !i.show_id && !i.episode_id && i.episodes_seen.length === 0) : [], [filteredItems, showFilter]);
+  const uncategorizedItems = useMemo(() => showFilter === 'all' || showFilter === 'uncategorized' ? filteredItems.filter((i) => !i.show_id && !i.episode_id && i.episodes_seen.length === 0 && !isLooseCoreItem(i)) : [], [filteredItems, showFilter]);
 
   const { groups: visibleGroups, uncategorizedItems: visibleUncategorizedItems, totalCards, pageCount, page } = useMemo(
     () => paginateLibraryGroups(groupedByShow, uncategorizedItems, requestedPage, LIBRARY_PAGE_SIZE),
@@ -228,6 +245,7 @@ export default function LibraryPage() {
           <select value={showFilter} onChange={(e) => { setShowFilter(e.target.value); setRequestedPage(1); }} className="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
             <option value="all">Show</option>
             {shows.map((s) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+            <option value={CORE_GROUP_ID}>Core words</option>
             <option value="uncategorized">No show</option>
           </select>
           <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as StatusFilter); setRequestedPage(1); }} className="border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs">
@@ -283,7 +301,9 @@ export default function LibraryPage() {
                 })}
                 {noEpisodeItems.length > 0 && (
                   <div className="p-3.5 space-y-2">
-                    <span className="text-xs font-semibold text-[var(--muted)]">General — {totalGeneralCount}</span>
+                    {show.id !== CORE_GROUP_ID && (
+                      <span className="text-xs font-semibold text-[var(--muted)]">General — {totalGeneralCount}</span>
+                    )}
                     <ItemList items={noEpisodeItems} reviewStateMap={reviewStateMap} onSelect={setEditingItem} />
                   </div>
                 )}

@@ -536,9 +536,9 @@ export function VocabProvider({
 
       if (res.reviewState) {
         setReviewStates((prev) => [...prev, res.reviewState!]);
-        // A brand-new item is due immediately.
         setItemCount((count) => count + 1);
-        setDueCount((count) => count + 1);
+        // A new item is due immediately, unless it was saved as known.
+        if (isDue(res.reviewState)) setDueCount((count) => count + 1);
       }
 
       return { item: res.item, deduplicated: res.deduplicated };

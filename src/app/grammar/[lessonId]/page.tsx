@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { AppShell } from '@/components/AppShell';
+import { ActionBar, TopBar } from '@/components/StepLayout';
 import { SpeakButton } from '@/components/SpeakButton';
 import { useGrammarProgress } from '@/components/useGrammarProgress';
 import { useVocab } from '@/components/VocabProvider';
@@ -145,7 +146,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
     const isLast = pageIndex >= pages.length - 1;
     return (
       <>
-        <TopBar label={lesson.title} value={pageIndex + 1} max={pages.length} />
+        <TopBar exitHref="/grammar" label={lesson.title} value={pageIndex + 1} max={pages.length} />
         <section className="card-3d flashcard-face p-5 space-y-4">
           <h1 className="text-xl font-black leading-tight">{page.title}</h1>
           {page.paragraphs.length > 0 && (
@@ -233,7 +234,7 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
   const fullSentence = `${before}${exercise.answer}${after}`;
   return (
     <>
-      <TopBar label={lesson.title} value={total - queue.length} max={total} />
+      <TopBar exitHref="/grammar" label={lesson.title} value={total - queue.length} max={total} />
       <section className="card-3d flashcard-face p-5 space-y-4">
         <div className="space-y-1.5 py-2 text-center">
           <p className="text-sm text-[var(--muted)]">{exercise.en}</p>
@@ -341,42 +342,5 @@ function Lesson({ lesson }: { lesson: GrammarLesson }) {
         </ActionBar>
       )}
     </>
-  );
-}
-
-/** Stays at the bottom of the screen on phones, right under the card on desktop. */
-function ActionBar({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="sticky bottom-0 z-10 mt-auto flex gap-2 bg-[var(--bg)] pt-1 pb-[max(1rem,env(safe-area-inset-bottom))] md:static md:mt-0">
-      {children}
-    </div>
-  );
-}
-
-function TopBar({ label, value, max }: { label: string; value: number; max: number }) {
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-        <span className="font-bold">{label}</span>
-        <span className="flex items-center gap-4">
-          <span className="font-bold">
-            {value} / {max}
-          </span>
-          <Link href="/grammar" className="py-1 underline hover:text-[var(--text)]">
-            Exit
-          </Link>
-        </span>
-      </div>
-      <div
-        className="progress-3d"
-        role="progressbar"
-        aria-label="Lesson progress"
-        aria-valuemin={0}
-        aria-valuemax={max}
-        aria-valuenow={value}
-      >
-        <div className="progress-3d-fill" style={{ width: `${(value / max) * 100}%` }} />
-      </div>
-    </div>
   );
 }

@@ -23,6 +23,21 @@ export function createInitialReviewState(
   };
 }
 
+/** For a word the learner already knows: one check in a month, then far apart. */
+export function createKnownReviewState(
+  itemId: string,
+  userId: string,
+  now: Date = new Date(),
+): ReviewState {
+  return {
+    ...createInitialReviewState(itemId, userId, now),
+    interval_days: 30,
+    repetitions: 2,
+    due_at: new Date(now.getTime() + 30 * DAY_MS).toISOString(),
+    last_reviewed_at: now.toISOString(),
+  };
+}
+
 export function applySm2(
   state: ReviewState,
   rating: ReviewRating,

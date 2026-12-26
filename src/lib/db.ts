@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { mergeImportData } from '@/lib/export';
 import { isMissingGrammarTable } from '@/lib/grammar-store';
-import { createInitialReviewState } from '@/lib/sm2';
+import { createInitialReviewState, createKnownReviewState } from '@/lib/sm2';
 import { normalizeText } from '@/lib/text';
 import type {
   Episode,
@@ -127,6 +127,8 @@ export interface SaveItemInput {
   showId: string | null;
   episodeId: string | null;
   tags?: string[];
+  /** Skips learning: the first review comes in a month. */
+  known?: boolean;
 }
 
 export async function saveOrDedupeItem(
@@ -212,7 +214,10 @@ export async function saveOrDedupeItem(
   if (insertErr) throw insertErr;
   const createdItem = inserted as VocabItem;
 
-  const initialReview = createInitialReviewState(createdItem.id, userId);
+  const initialReview = (input.known ? createKnownReviewState : createInitialReviewState)(
+    createdItem.id,
+    userId,
+  );
   const { data: createdReview, error: reviewErr } = await supabase
     .from('review_states')
     .insert(initialReview)
